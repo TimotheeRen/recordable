@@ -16,6 +16,7 @@
 
     cargo-lambda
     postgresql
+    terraform
   ];
 
   android = {
