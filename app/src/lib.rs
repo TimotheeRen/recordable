@@ -1,6 +1,7 @@
 use nsh_base::{input, nav_page, nav_stack, theme};
 use nsh_core::element::desktop::window as app_window;
 use nsh_core::prelude::*;
+use nsh_longbridge::{ButtonVariant, Input as LongbridgeInput, input as lb_input};
 
 #[native_module("app/native")]
 fn native(registry: &mut Registry) {
@@ -38,22 +39,66 @@ fn auth() -> NavStack {
 
 fn login(routes: Signal<Vec<Route>>) -> NavPage {
     nav_page().p_12().child(
-        text("Sign in")
-            .text_color(rgb(0xffffff))
-            .text_4xl()
-            .font_family(JAKARTA.family)
-            .font_weight(FontWeight::BOLD),
+        view()
+            .flex_col()
+            .gap_8()
+            .child(
+                text("Sign in")
+                    .text_color(rgb(0xffffff))
+                    .text_4xl()
+                    .font_family(JAKARTA.family)
+                    .font_weight(FontWeight::BOLD),
+            )
+            .child(
+                view()
+                    .flex_col()
+                    .gap_4()
+                    .child(
+                        view()
+                            .flex_col()
+                            .gap_2()
+                            .child(nsh_longbridge::label().child("Username"))
+                            .child(nsh_longbridge::input().placeholder("Enter your username...")),
+                    )
+                    .child(
+                        view()
+                            .flex_col()
+                            .gap_2()
+                            .child(nsh_longbridge::label().child("Password"))
+                            .child(
+                                nsh_longbridge::input()
+                                    .placeholder("Enter your password...")
+                                    .masked(true),
+                            ),
+                    )
+                    .child(
+                        view()
+                            .flex_col()
+                            .gap_2()
+                            .child(nsh_longbridge::button().child("Login in"))
+                            .child(
+                                nsh_longbridge::button()
+                                    .on_press(move |_: &nsh_longbridge::PressEvent| {
+                                        routes.update(|r| {
+                                            r.push(Route::Register);
+                                        });
+                                    })
+                                    .child("Create an account")
+                                    .variant(ButtonVariant::Outline),
+                            ),
+                    ),
+            ),
     )
-    /*.child(
-        input()
-            .placeholder("Username...")
-            .text_base()
-            .p_3()
-            .border_1()
-            .rounded_md(),
-    )*/
 }
 
 fn register(routes: Signal<Vec<Route>>) -> NavPage {
-    nav_page()
+    nav_page().p_12().child(
+        view().flex_col().gap_8().child(
+            text("Register")
+                .text_color(rgb(0xffffff))
+                .text_4xl()
+                .font_family(JAKARTA.family)
+                .font_weight(FontWeight::BOLD),
+        ),
+    )
 }
