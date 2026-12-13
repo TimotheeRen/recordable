@@ -7,6 +7,7 @@ use crate::{JAKARTA, Route};
 pub fn login(routes: Signal<Vec<Route>>) -> NavPage {
     nav_page().p_12().child(
         view()
+            .child(nsh_longbridge::toaster())
             .flex_col()
             .gap_8()
             .child(
