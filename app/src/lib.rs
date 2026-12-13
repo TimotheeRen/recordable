@@ -28,6 +28,7 @@ pub fn App() -> impl IntoElement {
 
 async fn aws_client() -> Client {
     let config = aws_config::defaults(BehaviorVersion::latest())
+        .no_credentials()
         .region(Region::new("eu-west-3"))
         .load()
         .await;

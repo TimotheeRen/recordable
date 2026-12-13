@@ -113,9 +113,12 @@ pub fn register(routes: Signal<Vec<Route>>) -> NavPage {
                                                 Ok(()) => toast("Account created !")
                                                     .kind(ToastKind::Success)
                                                     .show(),
-                                                _ => toast("Cannot create the account")
-                                                    .kind(ToastKind::Error)
-                                                    .show(),
+                                                e => toast(format!(
+                                                    "Cannot create the account: {:?}",
+                                                    e
+                                                ))
+                                                .kind(ToastKind::Error)
+                                                .show(),
                                             }
                                         });
                                     })
