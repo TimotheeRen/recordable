@@ -4,10 +4,6 @@
 
 #[cfg(target_os = "linux")]
 use nsh_platform_linux as platform;
-#[cfg(target_os = "macos")]
-use nsh_platform_macos as platform;
-#[cfg(target_os = "windows")]
-use nsh_platform_windows as platform;
 
 #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
 fn main() -> impl std::process::Termination {
@@ -23,8 +19,3 @@ fn main() -> impl std::process::Termination {
         },
     )
 }
-
-#[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
-compile_error!(
-    "Run this binary on macOS, Windows or Linux; use the TSX entry with nsh run for iOS and Android."
-);
