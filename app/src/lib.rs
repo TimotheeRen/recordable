@@ -93,12 +93,63 @@ fn login(routes: Signal<Vec<Route>>) -> NavPage {
 
 fn register(routes: Signal<Vec<Route>>) -> NavPage {
     nav_page().p_12().child(
-        view().flex_col().gap_8().child(
-            text("Register")
-                .text_color(rgb(0xffffff))
-                .text_4xl()
-                .font_family(JAKARTA.family)
-                .font_weight(FontWeight::BOLD),
-        ),
+        view()
+            .flex_col()
+            .gap_8()
+            .child(
+                text("Register")
+                    .text_color(rgb(0xffffff))
+                    .text_4xl()
+                    .font_family(JAKARTA.family)
+                    .font_weight(FontWeight::BOLD),
+            )
+            .child(
+                view()
+                    .flex_col()
+                    .gap_4()
+                    .child(
+                        view()
+                            .flex_col()
+                            .gap_2()
+                            .child(nsh_longbridge::label().child("Username"))
+                            .child(nsh_longbridge::input().placeholder("Enter a username...")),
+                    )
+                    .child(
+                        view()
+                            .flex_col()
+                            .gap_2()
+                            .child(nsh_longbridge::label().child("First name"))
+                            .child(nsh_longbridge::input().placeholder("Your first name...")),
+                    )
+                    .child(
+                        view()
+                            .flex_col()
+                            .gap_2()
+                            .child(nsh_longbridge::label().child("Last name"))
+                            .child(nsh_longbridge::input().placeholder("Your last name...")),
+                    )
+                    .child(
+                        view()
+                            .flex_col()
+                            .gap_2()
+                            .child(nsh_longbridge::label().child("Password"))
+                            .child(
+                                nsh_longbridge::input()
+                                    .placeholder("Enter a strong password...")
+                                    .masked(true),
+                            ),
+                    )
+                    .child(
+                        view().flex_col().gap_2().child(
+                            nsh_longbridge::button()
+                                .on_press(move |_: &nsh_longbridge::PressEvent| {
+                                    /*routes.update(|r| {
+                                        r.push(Route::Register);
+                                    });*/
+                                })
+                                .child("Create the account"),
+                        ),
+                    ),
+            ),
     )
 }
