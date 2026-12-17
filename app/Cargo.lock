@@ -2389,6 +2389,7 @@ dependencies = [
  "aws-cognito-srp",
  "aws-config",
  "aws-sdk-cognitoidentityprovider",
+ "aws-smithy-http-client",
  "env_logger",
  "nsh-base",
  "nsh-core",

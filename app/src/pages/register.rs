@@ -1,5 +1,5 @@
-use aws_sdk_cognitoidentityprovider::Client;
 use aws_sdk_cognitoidentityprovider::types::AttributeType;
+use aws_sdk_cognitoidentityprovider::{Client, operation::sign_up::SignUpError};
 use nsh_base::{nav_page, theme};
 use nsh_core::prelude::*;
 use nsh_longbridge::{
@@ -107,19 +107,108 @@ pub fn register(routes: Signal<Vec<Route>>) -> NavPage {
                                                 username.get(),
                                                 email.get(),
                                                 password.get(),
-                                            )
-                                            .await
-                                            {
-                                                Ok(()) => toast("Account created !")
-                                                    .kind(ToastKind::Success)
-                                                    .show(),
-                                                e => toast(format!(
-                                                    "Cannot create the account: {:?}",
-                                                    e
-                                                ))
-                                                .kind(ToastKind::Error)
-                                                .show(),
-                                            }
+                                                ).await {
+                                                    Ok(()) => {
+                                                        toast("Account created! Please check your email.")
+                                                            .kind(ToastKind::Success)
+                                                            .show();
+                                                    }
+
+                                                    // Username already exists
+                                                    Err(err) if err.is_username_exists_exception() => {
+                                                        toast("This username is already taken.")
+                                                            .kind(ToastKind::Error)
+                                                            .show();
+                                                    }
+
+                                                    // Invalid password
+                                                    Err(err) if err.is_invalid_password_exception() => {
+                                                        toast("Your password does not meet the security requirements.")
+                                                            .kind(ToastKind::Error)
+                                                            .show();
+                                                    }
+
+                                                    // Invalid email or parameters
+                                                    Err(err) if err.is_invalid_parameter_exception() => {
+                                                        toast("Invalid email address or registration information.")
+                                                            .kind(ToastKind::Error)
+                                                            .show();
+                                                    }
+
+                                                    // Registration not authorized
+                                                    Err(err) if err.is_not_authorized_exception() => {
+                                                        toast("Registration is not authorized.")
+                                                            .kind(ToastKind::Error)
+                                                            .show();
+                                                    }
+
+                                                    // Verification email delivery failure
+                                                    Err(err) if err.is_code_delivery_failure_exception() => {
+                                                        toast("Unable to send verification code. Please try again later.")
+                                                            .kind(ToastKind::Error)
+                                                            .show();
+                                                    }
+
+                                                    // Rate limits
+                                                    Err(err) if err.is_too_many_requests_exception()
+                                                        || err.is_limit_exceeded_exception() =>
+                                                    {
+                                                        toast("Too many requests. Please try again later.")
+                                                            .kind(ToastKind::Error)
+                                                    .show();
+                                                    }
+
+                                                    // AWS WAF restrictions
+                                                    Err(err) if err.is_forbidden_exception() => {
+                                                        toast("Registration temporarily blocked.")
+                                                            .kind(ToastKind::Error)
+                                                            .show();
+                                                    }
+
+                                                    // AWS configuration errors
+                                                    Err(err) if err.is_operation_not_enabled_exception()
+                                                        || err.is_resource_not_found_exception()
+                                                        || err.is_invalid_email_role_access_policy_exception()
+                                                        || err.is_invalid_sms_role_access_policy_exception()
+                                                        || err.is_invalid_sms_role_trust_relationship_exception() =>
+                                                    {
+                                                        eprintln!("Cognito configuration error: {err:?}");
+
+                                                        toast("Authentication service configuration error.")
+                                                            .kind(ToastKind::Error)
+                                                            .show();
+                                                    }
+
+                                                    // Cognito Lambda trigger errors
+                                                    Err(err) if err.is_unexpected_lambda_exception()
+                                                        || err.is_invalid_lambda_response_exception()
+                                                        || err.is_user_lambda_validation_exception() =>
+                                                    {
+                                                        eprintln!("Cognito Lambda error: {err:?}");
+
+                                                        toast("Registration service error.")
+                                                            .kind(ToastKind::Error)
+                                                            .show();
+                                                    }
+
+                                                    // Internal AWS error
+                                                    Err(err) if err.is_internal_error_exception() => {
+                                                        eprintln!("Cognito internal error: {err:?}");
+
+                                                        toast("Server error. Please try again later.")
+                                                            .kind(ToastKind::Error)
+                                                            .show();
+                                                    }
+
+                                                    // Unknown or future errors
+                                                    Err(err) => {
+                                                        eprintln!("Unexpected Cognito signup error: {err:?}");
+
+                                    toast("An unexpected error occurred.")
+                                        .kind(ToastKind::Error)
+                                        .show();
+                                }
+                            }
                                         });
                                     })
                                     .child("Create the account"),
@@ -168,7 +257,7 @@ async fn create_user(
     username: String,
     email: String,
     password: String,
-) -> Result<(), Box<dyn std::error::Error>> {
+) -> Result<(), SignUpError> {
     client
         .sign_up()
         .client_id(client_id)
@@ -178,10 +267,12 @@ async fn create_user(
             AttributeType::builder()
                 .name("email")
                 .value(email)
-                .build()?,
+                .build()
+                .map_err(SignUpError::unhandled)?,
         )
         .send()
-        .await?;
+        .await
+        .map_err(|err| err.into_service_error())?;
 
     Ok(())
 }
