@@ -3,6 +3,7 @@
 
 {
   packages = with pkgs; [
+    alsa-lib
     glib
     cairo
     pkg-config
