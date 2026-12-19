@@ -62,6 +62,7 @@ pub fn login(routes: Signal<Vec<Route>>) -> NavPage {
                                             password.get(),
                                         ).await {
                                             Ok(()) => {
+                                                routes.set(vec![Route::Dashboard]);
                                                 toast("Welcome!")
                                                     .kind(ToastKind::Success)
                                                     .show();
@@ -171,6 +172,14 @@ async fn sign_in(
         .send()
         .await
         .map_err(|err| err.into_service_error())?;
+
+    let token = output
+        .authentication_result()
+        .unwrap()
+        .access_token()
+        .unwrap();
+
+    println!("Token: {:?}", token);
 
     Ok(())
 }

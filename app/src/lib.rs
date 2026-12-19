@@ -6,6 +6,7 @@ use nsh_base::{nav_stack, theme};
 use nsh_core::element::desktop::window as app_window;
 use nsh_core::prelude::*;
 
+use crate::pages::dashboard::dashboard;
 use crate::pages::login::login;
 use crate::pages::register::register;
 
@@ -19,6 +20,7 @@ fn native(registry: &mut Registry) {
 enum Route {
     Login,
     Register,
+    Dashboard,
 }
 
 #[component]
@@ -76,6 +78,7 @@ fn auth() -> NavStack {
             let page = match route.get_untracked() {
                 Route::Login => login(routes),
                 Route::Register => register(routes),
+                Route::Dashboard => dashboard(routes),
             };
             page.on_dismiss(move || routes.update(|r| r.truncate(index.get_untracked())))
         },
