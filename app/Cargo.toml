@@ -7,23 +7,25 @@ publish = false
 [workspace]
 
 [dependencies]
-nsh-core = "0.9.0"
-nsh-base = "0.9.0"
+nsh-core = "0.10.1"
+nsh-base = "0.10.1"
 env_logger = "0.11"
 nsh-longbridge = {
-    git = "https://github.com/longbridge/nsh-longbridge"
+    git = "https://github.com/longbridge/nsh-longbridge",
+    rev = "0dedbf2",
 }
 aws-cognito-srp = "0.2.6"
-aws-sdk-cognitoidentityprovider = "1.155.0"
-aws-config = "1.14.0"
+aws-sdk-cognitoidentityprovider = "1.156.0"
+aws-config = "1.15.0"
 tokio = { version = "1.54.2", features = ["rt-multi-thread"]}
 aws-smithy-http-client = { version = "1", features = ["rustls-aws-lc"] }
+nsh-secure-storage = "0.3.0"
 
 [target.'cfg(target_os = "linux")'.dependencies]
-nsh-platform-linux = { version = "0.9.0", default-features = false, features = ["svg", "net"] }
+nsh-platform-linux = { version = "0.10.1", default-features = false, features = ["svg", "net"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
-nsh-platform-macos = { version = "0.9.0", default-features = false, features = ["svg"] }
+nsh-platform-macos = { version = "0.10.1", default-features = false, features = ["svg"] }
 
 [target.'cfg(target_os = "windows")'.dependencies]
-nsh-platform-windows = { version = "0.9.0", default-features = false, features = ["svg", "net"] }
+nsh-platform-windows = { version = "0.10.1", default-features = false, features = ["svg", "net"] }

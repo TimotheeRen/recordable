@@ -5,7 +5,9 @@ use aws_sdk_cognitoidentityprovider::Client;
 use nsh_base::{nav_stack, theme};
 use nsh_core::element::desktop::window as app_window;
 use nsh_core::prelude::*;
+use nsh_secure_storage::{CallOptions, SecureStorage, SecureStorageOptions};
 
+use crate::pages::checking::checking;
 use crate::pages::dashboard::dashboard;
 use crate::pages::login::login;
 use crate::pages::register::register;
@@ -21,6 +23,7 @@ enum Route {
     Login,
     Register,
     Dashboard,
+    Checking,
 }
 
 #[component]
@@ -70,7 +73,30 @@ async fn aws_client() -> Client {
 const JAKARTA: FontAsset = asset!("fonts/PlusJakartaSans-Regular.ttf");
 
 fn auth() -> NavStack {
-    let routes = signal(vec![Route::Login]);
+    let routes = signal(vec![Route::Checking]);
+
+    spawn(async move {
+        let storage = SecureStorage::new(SecureStorageOptions::default());
+        let client = aws_client().await;
+
+        let next_route = match storage.read("token", &CallOptions::default()).await {
+            Ok(Some(token)) => match client
+                .get_user()
+                .access_token(token.to_string())
+                .send()
+                .await
+            {
+                Ok(_) => Route::Dashboard,
+                Err(err) => {
+                    eprintln!("Invalid Session: {err:?}");
+                    Route::Login
+                }
+            },
+            _ => Route::Login,
+        };
+        routes.set(vec![next_route]);
+    });
+
     nav_stack().flex_1().bg(theme().background).child(each(
         move || routes.get(),
         |route: &Route| format!("{route:?}"),
@@ -78,6 +104,7 @@ fn auth() -> NavStack {
             let page = match route.get_untracked() {
                 Route::Login => login(routes),
                 Route::Register => register(routes),
+                Route::Checking => checking(),
                 Route::Dashboard => dashboard(routes),
             };
             page.on_dismiss(move || routes.update(|r| r.truncate(index.get_untracked())))
