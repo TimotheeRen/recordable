@@ -10,7 +10,7 @@ use nsh_longbridge::{
 
 use crate::{JAKARTA, Route, aws_client};
 
-pub fn register(routes: Signal<Vec<Route>>) -> NavPage {
+pub fn register() -> NavPage {
     let username = signal(String::new());
     let email = signal(String::new());
     let password = signal(String::new());

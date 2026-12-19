@@ -1,3 +1,4 @@
+mod languages;
 mod pages;
 
 use aws_config::{BehaviorVersion, Region};
@@ -103,7 +104,7 @@ fn auth() -> NavStack {
         move |route, index| {
             let page = match route.get_untracked() {
                 Route::Login => login(routes),
-                Route::Register => register(routes),
+                Route::Register => register(),
                 Route::Checking => checking(),
                 Route::Dashboard => dashboard(routes),
             };
