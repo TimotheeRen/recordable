@@ -1,9 +1,13 @@
 mod languages;
 mod pages;
 mod utils;
-
 use aws_config::{BehaviorVersion, Region};
+use aws_sdk_cognitoidentity::config::SharedHttpClient;
 use aws_sdk_cognitoidentityprovider::Client;
+use aws_smithy_http_client::{
+    Builder as HttpClientBuilder,
+    tls::{self, TlsContext, TrustStore, rustls_provider::CryptoMode},
+};
 use nsh_base::{nav_stack, theme};
 use nsh_core::element::desktop::window as app_window;
 use nsh_core::prelude::*;
@@ -33,12 +37,7 @@ pub fn App() -> impl IntoElement {
     app_window().id("main").content(auth)
 }
 
-async fn aws_client() -> Client {
-    use aws_smithy_http_client::{
-        Builder,
-        tls::{self, TlsContext, TrustStore, rustls_provider::CryptoMode},
-    };
-
+pub(crate) fn aws_http_client() -> SharedHttpClient {
     let trust_store = {
         #[cfg(target_os = "android")]
         {
@@ -57,15 +56,22 @@ async fn aws_client() -> Client {
         .build()
         .expect("Invalid TLS configuration");
 
-    let http_client = Builder::new()
+    HttpClientBuilder::new()
         .tls_provider(tls::Provider::Rustls(CryptoMode::AwsLc))
         .tls_context(tls_context)
-        .build_https();
+        .build_https()
+}
+
+async fn aws_client() -> Client {
+    use aws_smithy_http_client::{
+        Builder,
+        tls::{self, TlsContext, TrustStore, rustls_provider::CryptoMode},
+    };
 
     let config = aws_config::defaults(BehaviorVersion::latest())
         .no_credentials()
         .region(Region::new("eu-west-3"))
-        .http_client(http_client)
+        .http_client(aws_http_client())
         .load()
         .await;
 

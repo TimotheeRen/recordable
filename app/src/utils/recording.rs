@@ -13,6 +13,7 @@ use nsh_core::prelude::*;
 use nsh_microphone::{AudioChunk, ChunkSink, Encoder, Output, RecordConfig, Recorder};
 use std::time::SystemTime;
 
+use crate::aws_http_client;
 use crate::languages::LANGUAGES;
 
 pub async fn record(
@@ -57,6 +58,7 @@ pub async fn record(
         .ok_or_else(|| std::io::Error::other("Missing identity token"))?;
 
     let config = aws_config::defaults(BehaviorVersion::latest())
+        .http_client(aws_http_client())
         .credentials_provider(get_transcribe_credentials(identity_token.as_str()).await?)
         .region(Region::new(TRANSCRIBE_REGION))
         .load()
@@ -137,6 +139,7 @@ async fn get_transcribe_credentials(
     id_token: &str,
 ) -> Result<Credentials, Box<dyn std::error::Error + Send + Sync>> {
     let cognito_config = aws_config::defaults(BehaviorVersion::latest())
+        .http_client(aws_http_client())
         .region(Region::new(IDENTITY_REGION))
         .no_credentials()
         .load()

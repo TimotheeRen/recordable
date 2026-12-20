@@ -2,7 +2,7 @@ use nsh_base::nav_page;
 use nsh_base::{SelectItem, theme};
 use nsh_core::prelude::*;
 use nsh_icon_tabler::icon;
-use nsh_longbridge::Size;
+use nsh_longbridge::{Size, ToastKind};
 
 use crate::Route;
 use crate::languages::LANGUAGES;
@@ -63,7 +63,11 @@ pub fn dashboard(routes: Signal<Vec<Route>>) -> NavPage {
                                     Err(err) => {
                                         eprintln!("Recording error: {err:?}");
                                         recording.set(false);
-                                        nsh_longbridge::toast("Failed to start recording.");
+                                        nsh_longbridge::toast(format!(
+                                            "Failed to start recording: {err}"
+                                        ))
+                                        .kind(ToastKind::Error)
+                                        .show();
                                     }
                                 }
                             });
@@ -89,25 +93,32 @@ pub fn dashboard(routes: Signal<Vec<Route>>) -> NavPage {
                         .ease_in_out()
                         .duration(200.0),
                 )
-                .child(view().flex_row().flex_wrap().gap_1().child(each(
-                    move || {
-                        transcript_words
-                            .get()
-                            .into_iter()
-                            .enumerate()
-                            .collect::<Vec<_>>()
-                    },
-                    |entry: &(usize, String)| entry.0,
-                    |word, _index| {
-                        let enter = motion().entering(MotionPreset::FadeInUp);
+                .child(
+                    view()
+                        .opacity(move || if recording.get() { 1.0 } else { 0.0 })
+                        .flex_row()
+                        .flex_wrap()
+                        .gap_1()
+                        .child(each(
+                            move || {
+                                transcript_words
+                                    .get()
+                                    .into_iter()
+                                    .enumerate()
+                                    .collect::<Vec<_>>()
+                            },
+                            |entry: &(usize, String)| entry.0,
+                            |word, _index| {
+                                let enter = motion().entering(MotionPreset::FadeInUp);
 
-                        view().bind_motion(&enter).child(
-                            text(move || word.get().1)
-                                .text_color(rgb(0xffffff))
-                                .text_xl(),
-                        )
-                    },
-                ))),
+                                view().bind_motion(&enter).child(
+                                    text(move || word.get().1)
+                                        .text_color(rgb(0xffffff))
+                                        .text_xl(),
+                                )
+                            },
+                        )),
+                ),
         )
         .animation(ScreenAnimation::Fade)
 }
