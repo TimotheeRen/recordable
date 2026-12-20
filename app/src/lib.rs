@@ -1,5 +1,6 @@
 mod languages;
 mod pages;
+mod utils;
 
 use aws_config::{BehaviorVersion, Region};
 use aws_sdk_cognitoidentityprovider::Client;
