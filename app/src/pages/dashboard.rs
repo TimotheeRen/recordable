@@ -1,5 +1,6 @@
 use nsh_base::nav_page;
 use nsh_base::{SelectItem, theme};
+use nsh_core::mobile::{TabBarItem, TabIcon, tab_bar};
 use nsh_core::prelude::*;
 use nsh_icon_tabler::icon;
 use nsh_longbridge::{Size, ToastKind};
@@ -8,7 +9,7 @@ use crate::Route;
 use crate::languages::LANGUAGES;
 use crate::utils::recording::record;
 
-pub fn dashboard(routes: Signal<Vec<Route>>) -> NavPage {
+pub fn dashboard() -> NavPage {
     let recording = signal(false);
     let language = signal(None::<SharedString>);
     let transcript_words = signal(Vec::<String>::new());
@@ -49,6 +50,7 @@ pub fn dashboard(routes: Signal<Vec<Route>>) -> NavPage {
                             .text_color(theme().background),
                         )
                         .on_press(move |_: &nsh_longbridge::PressEvent| {
+                            haptic(Haptic::Impact(HapticImpact::Heavy));
                             if recording.get() {
                                 recording.set(!recording.get());
                                 return;
@@ -121,4 +123,36 @@ pub fn dashboard(routes: Signal<Vec<Route>>) -> NavPage {
                 ),
         )
         .animation(ScreenAnimation::Fade)
+}
+
+pub fn app_bar(routes: Signal<Vec<Route>>, selected_tab: Signal<u32>) -> impl IntoElement {
+    tab_bar()
+        .items(vec![
+            TabBarItem::new("Recording").icon(TabIcon::svg(include_str!(
+                "../../assets/icons/recording.svg"
+            ))),
+            TabBarItem::new("Metrics")
+                .icon(TabIcon::svg(include_str!("../../assets/icons/metrics.svg"))),
+            TabBarItem::new("Settings").icon(TabIcon::svg(include_str!(
+                "../../assets/icons/settings.svg"
+            ))),
+        ])
+        .selected_index(selected_tab)
+        .on_change(move |index: &u32| {
+            selected_tab.set(*index);
+
+            let route = match *index {
+                0 => Route::Dashboard,
+                1 => Route::Metrics,
+                2 => Route::Settings,
+                _ => Route::Dashboard,
+            };
+
+            // On change la page racine au lieu de push une nouvelle page.
+            routes.set(vec![route]);
+        })
+        .absolute()
+        .left_0()
+        .right_0()
+        .bottom_0()
 }

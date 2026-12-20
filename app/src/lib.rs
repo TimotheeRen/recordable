@@ -13,10 +13,10 @@ use nsh_core::element::desktop::window as app_window;
 use nsh_core::prelude::*;
 use nsh_secure_storage::{CallOptions, SecureStorage, SecureStorageOptions};
 
-use crate::pages::checking::checking;
-use crate::pages::dashboard::dashboard;
+use crate::pages::dashboard::{app_bar, dashboard};
 use crate::pages::login::login;
 use crate::pages::register::register;
+use crate::pages::{checking::checking, metrics::metrics, settings::settings};
 
 #[native_module("app/native")]
 fn native(registry: &mut Registry) {
@@ -30,6 +30,8 @@ enum Route {
     Register,
     Dashboard,
     Checking,
+    Metrics,
+    Settings,
 }
 
 #[component]
@@ -80,8 +82,9 @@ async fn aws_client() -> Client {
 
 const JAKARTA: FontAsset = asset!("fonts/PlusJakartaSans-Regular.ttf");
 
-fn auth() -> NavStack {
+fn auth() -> impl IntoElement {
     let routes = signal(vec![Route::Checking]);
+    let selected_tab = signal(0u32);
 
     spawn(async move {
         let storage = SecureStorage::new(SecureStorageOptions::default());
@@ -102,20 +105,45 @@ fn auth() -> NavStack {
             },
             _ => Route::Login,
         };
+
+        let index = match &next_route {
+            Route::Dashboard => 0,
+            Route::Metrics => 1,
+            Route::Settings => 2,
+            _ => 0,
+        };
+
+        selected_tab.set(index);
         routes.set(vec![next_route]);
     });
 
-    nav_stack().flex_1().bg(theme().background).child(each(
-        move || routes.get(),
-        |route: &Route| format!("{route:?}"),
-        move |route, index| {
-            let page = match route.get_untracked() {
-                Route::Login => login(routes),
-                Route::Register => register(),
-                Route::Checking => checking(),
-                Route::Dashboard => dashboard(routes),
-            };
-            page.on_dismiss(move || routes.update(|r| r.truncate(index.get_untracked())))
-        },
-    ))
+    view()
+        .flex_1()
+        .bg(theme().background)
+        .child(nav_stack().flex_1().bg(theme().background).child(each(
+            move || routes.get(),
+            |route: &Route| format!("{route:?}"),
+            move |route, index| {
+                let page = match route.get_untracked() {
+                    Route::Login => login(routes),
+                    Route::Register => register(),
+                    Route::Checking => checking(),
+                    Route::Dashboard => dashboard(),
+                    Route::Metrics => metrics(),
+                    Route::Settings => settings(),
+                };
+
+                page.on_dismiss(move || routes.update(|r| r.truncate(index.get_untracked())))
+            },
+        )))
+        .child(when(
+            move || {
+                routes.with(|r| {
+                    r.iter().any(|route| {
+                        matches!(route, Route::Dashboard | Route::Metrics | Route::Settings)
+                    })
+                })
+            },
+            move || app_bar(routes, selected_tab),
+        ))
 }
