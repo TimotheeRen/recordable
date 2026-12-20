@@ -16,14 +16,16 @@ nsh-longbridge = {
 }
 aws-cognito-srp = "0.2.6"
 aws-sdk-cognitoidentityprovider = "1.156.0"
-aws-config = "1.15.0"
+aws-config = { version = "1.15.0", features = ["credentials-login"] }
 tokio = { version = "1.54.2", features = ["full"]}
 async-stream = "0.3.6"
+async-channel = "2.5.0"
 aws-sdk-transcribestreaming = "1.133.0"
 aws-smithy-http-client = { version = "1", features = ["rustls-aws-lc"] }
 nsh-secure-storage = "0.3.0"
 nsh-microphone = "0.3.0"
 nsh-icon-tabler = "0.2.5"
+futures-lite = "2.7.0"
 
 [target.'cfg(target_os = "linux")'.dependencies]
 nsh-platform-linux = { version = "0.10.1", default-features = false, features = ["svg", "net"] }

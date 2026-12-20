@@ -31,3 +31,12 @@ resource "aws_cognito_user_pool_client" "client" {
     "ALLOW_USER_PASSWORD_AUTH"
   ]
 }
+
+resource "aws_cognito_identity_pool" "identity_pool" {
+  identity_pool_name               = "identity_pool"
+  allow_unauthenticated_identities = false
+  cognito_identity_providers {
+    client_id     = aws_cognito_user_pool_client.client.id
+    provider_name = aws_cognito_user_pool.user_pool.endpoint
+  }
+}

@@ -1,7 +1,10 @@
+use futures_lite::StreamExt;
 use std::sync::Arc;
 
 use aws_config::{BehaviorVersion, Region};
 use aws_sdk_transcribestreaming::Client;
+use aws_sdk_transcribestreaming::primitives::Blob;
+use aws_sdk_transcribestreaming::types::{AudioEvent, AudioStream, MediaEncoding};
 use nsh_base::{SelectItem, theme};
 use nsh_base::{Theme, nav_page};
 use nsh_core::prelude::*;
@@ -83,15 +86,11 @@ async fn record(recording: Signal<bool>, language: Signal<Option<SharedString>>)
     config.channels = 1;
     config.encoder = Encoder::Pcm16bits;
     config.output = Output::Stream;
-    let sink: ChunkSink = Arc::new(move |chunk: AudioChunk| println!("Audio chunk: {:?}", chunk));
-    Recorder::new().start(&config, sink);
+    let (tx, rx) = async_channel::bounded(32);
 
-    let config = aws_config::defaults(BehaviorVersion::latest())
-        .no_credentials()
-        .region(Region::new("eu-west-3"))
-        // .http_client(http_client)
-        .load()
-        .await;
+    let sink: ChunkSink = Arc::new(move |chunk| {
+        let _ = tx.try_send(to_audio_event(chunk));
+    });
 
     let Some(selected_code) = language.get() else {
         nsh_longbridge::toast("No language selected.");
@@ -106,7 +105,36 @@ async fn record(recording: Signal<bool>, language: Signal<Option<SharedString>>)
         return;
     };
 
-    let _client = Client::new(&config)
+    Recorder::new().start(&config, sink);
+
+    let config = aws_config::defaults(BehaviorVersion::latest())
+        .no_credentials()
+        .region(Region::new("eu-west-3"))
+        // .http_client(http_client)
+        .load()
+        .await;
+
+    let output = Client::new(&config)
         .start_stream_transcription()
-        .language_code(selected_language.transcribe_id.clone());
+        .language_code(selected_language.transcribe_id.clone())
+        .media_sample_rate_hertz(16_000)
+        .media_encoding(MediaEncoding::Pcm)
+        .audio_stream(rx.map(Ok).into())
+        .send()
+        .await
+        .unwrap();
+}
+
+fn to_audio_event(chunk: AudioChunk) -> AudioStream {
+    AudioStream::AudioEvent(
+        AudioEvent::builder()
+            .audio_chunk(Blob::new(
+                chunk
+                    .data
+                    .iter()
+                    .flat_map(|s| s.to_le_bytes())
+                    .collect::<Vec<_>>(),
+            ))
+            .build(),
+    )
 }
