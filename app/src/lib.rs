@@ -80,7 +80,7 @@ fn auth() -> NavStack {
         let storage = SecureStorage::new(SecureStorageOptions::default());
         let client = aws_client().await;
 
-        let next_route = match storage.read("token", &CallOptions::default()).await {
+        let next_route = match storage.read("access_token", &CallOptions::default()).await {
             Ok(Some(token)) => match client
                 .get_user()
                 .access_token(token.to_string())

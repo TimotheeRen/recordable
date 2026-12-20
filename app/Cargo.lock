@@ -466,6 +466,29 @@ dependencies = [
 ]
 
 [[package]]
+name = "aws-sdk-cognitoidentity"
+version = "1.128.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f3d02c1d78f6e9cbad1788e3f9b0f1ef987cf3372ad5c7db6c75520505b449a2"
+dependencies = [
+ "arc-swap",
+ "aws-credential-types",
+ "aws-runtime",
+ "aws-smithy-async",
+ "aws-smithy-http",
+ "aws-smithy-json",
+ "aws-smithy-observability",
+ "aws-smithy-runtime",
+ "aws-smithy-runtime-api",
+ "aws-smithy-schema",
+ "aws-smithy-types",
+ "aws-types",
+ "fastrand",
+ "regex-lite",
+ "tracing",
+]
+
+[[package]]
 name = "aws-sdk-cognitoidentityprovider"
 version = "1.156.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3029,6 +3052,8 @@ dependencies = [
  "async-stream",
  "aws-cognito-srp",
  "aws-config",
+ "aws-credential-types",
+ "aws-sdk-cognitoidentity",
  "aws-sdk-cognitoidentityprovider",
  "aws-sdk-transcribestreaming",
  "aws-smithy-http-client",

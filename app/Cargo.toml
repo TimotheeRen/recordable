@@ -17,6 +17,8 @@ nsh-longbridge = {
 aws-cognito-srp = "0.2.6"
 aws-sdk-cognitoidentityprovider = "1.156.0"
 aws-config = { version = "1.15.0", features = ["credentials-login"] }
+aws-sdk-cognitoidentity = "1.128.0"
+aws-credential-types = "1.4.0"
 tokio = { version = "1.54.2", features = ["full"]}
 async-stream = "0.3.6"
 async-channel = "2.5.0"

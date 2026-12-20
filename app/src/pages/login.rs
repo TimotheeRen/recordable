@@ -2,7 +2,7 @@ use aws_sdk_cognitoidentityprovider::{Client, operation::initiate_auth::Initiate
 use nsh_base::nav_page;
 use nsh_core::prelude::*;
 use nsh_longbridge::{ButtonVariant, ToastKind, toast};
-use nsh_secure_storage::{CallOptions, SecureStorage, SecureStorageOptions, WriteOptions};
+use nsh_secure_storage::{SecureStorage, SecureStorageOptions, WriteOptions};
 
 use crate::{JAKARTA, Route, aws_client};
 
@@ -174,26 +174,29 @@ async fn sign_in(
         .await
         .map_err(|err| err.into_service_error())?;
 
-    let token = output
+    let access_token = output
         .authentication_result()
         .unwrap()
         .access_token()
         .unwrap();
 
+    let identity_token = output.authentication_result().unwrap().id_token().unwrap();
+
     let storage = SecureStorage::new(SecureStorageOptions::default());
 
     storage
-        .write("token", Some(token), &WriteOptions::default())
+        .write("access_token", Some(access_token), &WriteOptions::default())
         .await
         .unwrap();
 
-    let stored_token = storage
-        .read("token", &CallOptions::default())
+    storage
+        .write(
+            "identity_token",
+            Some(identity_token),
+            &WriteOptions::default(),
+        )
         .await
-        .unwrap()
         .unwrap();
-
-    println!("Token: {:?}", stored_token);
 
     Ok(())
 }
