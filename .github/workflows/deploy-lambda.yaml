@@ -18,8 +18,6 @@ jobs:
 
       - name: Zip bootstrap
         run: |
-          pwd
-          ls -la
           zip -j \
             ${{ inputs.name }}/target/lambda/${{ inputs.name }}/bootstrap.zip \
             ${{ inputs.name }}/target/lambda/${{ inputs.name }}/bootstrap
@@ -35,6 +33,7 @@ jobs:
           AWS_DEFAULT_REGION: eu-west-3
         run: |
           terraform init -input=false
+          terraform apply --auto-approve
           ls -l
           echo "bucket=$(terraform output -raw deployment_bucket_name)" >> "$GITHUB_OUTPUT"
 
