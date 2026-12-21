@@ -13,6 +13,8 @@ jobs:
 
       - name: Zip bootstrap
         run: |
+          pwd
+          ls -la
           zip -j \
             ${{ inputs.name }}/target/lambda/${{ inputs.name }}/bootstrap.zip \
             ${{ inputs.name }}/target/lambda/${{ inputs.name }}/bootstrap
