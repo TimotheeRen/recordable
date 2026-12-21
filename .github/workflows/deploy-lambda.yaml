@@ -1,8 +1,9 @@
 on:
   workflow_call:
     inputs:
-      name: true
-      type: string
+      name:
+        required: true
+        type: string
 
 jobs:
   reusable_workflow_job:
