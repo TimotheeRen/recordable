@@ -1,0 +1,11 @@
+on:
+  push:
+    paths:
+      - "register-users/**"
+  workflow_dispatch:
+
+jobs:
+  deploy-lambda:
+    uses: timotheeren/recordable/.github/workflows/deploy-lambda.yaml@main
+    with:
+      name: register-users

@@ -1,0 +1,16 @@
+on:
+  workflow_call:
+    inputs:
+      name: true
+      type: string
+
+jobs:
+  reusable_workflow_job:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Zip bootstrap
+        uses: montudor/action-zip@v1
+        with:
+          args: zip -j bootstraps/${{ inputs.name }}.zip ../${{ inputs.name }}/target/lambda/${{ inputs.name }}/bootstrap
