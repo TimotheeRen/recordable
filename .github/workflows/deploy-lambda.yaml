@@ -4,12 +4,17 @@ on:
       name:
         required: true
         type: string
+    secrets:
+      AWS_ACCESS_KEY_ID:
+        required: true
+      AWS_SECRET_ACCESS_KEY:
+        required: true
 
 jobs:
   reusable_workflow_job:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
 
       - name: Zip bootstrap
         run: |
@@ -18,3 +23,29 @@ jobs:
           zip -j \
             ${{ inputs.name }}/target/lambda/${{ inputs.name }}/bootstrap.zip \
             ${{ inputs.name }}/target/lambda/${{ inputs.name }}/bootstrap
+
+      - uses: hashicorp/setup-terraform@v3
+
+      - uses: hashicorp/setup-terraform@v3
+
+      - name: Terraform init and get bucket
+        id: terraform-output
+        working-directory: ./terraform
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: eu-west-3
+        run: |
+          terraform init -input=false
+
+          echo "bucket=$(terraform output -raw deployment_bucket_name)" >> "$GITHUB_OUTPUT"
+
+      - name: Upload ZIP to s3
+        uses: hkusu/s3-upload-action@df0d0d688ce4593c477be764d08f63566dfd968e
+        with:
+          aws-region: 'eu-west-3'
+          file-path: "./bootstraps/bootstraps.zip"
+          destination-dir: bootstraps
+          aws-bucket: ${{ steps.terraform-output.outputs.bucket }}
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}

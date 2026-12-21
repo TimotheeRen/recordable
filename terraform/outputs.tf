@@ -13,3 +13,7 @@ output "user_pool_client_id" {
 output "transcribe_role_arn" {
   value = aws_iam_role.transcribe_role.arn
 }
+
+output "deployment_bucket_name" {
+  value = aws_s3_bucket.deployment_bucket.bucket
+}
