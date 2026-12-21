@@ -26,8 +26,6 @@ jobs:
 
       - uses: hashicorp/setup-terraform@v3
 
-      - uses: hashicorp/setup-terraform@v3
-
       - name: Terraform init and get bucket
         id: terraform-output
         working-directory: ./terraform
@@ -37,7 +35,7 @@ jobs:
           AWS_DEFAULT_REGION: eu-west-3
         run: |
           terraform init -input=false
-
+          ls -l
           echo "bucket=$(terraform output -raw deployment_bucket_name)" >> "$GITHUB_OUTPUT"
 
       - name: Upload ZIP to s3
