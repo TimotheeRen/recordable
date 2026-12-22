@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 /// The runtime pays no attention to the contents of the incoming message payload.
 #[derive(Deserialize)]
 pub(crate) struct IncomingMessage {
-    command: String,
+    user: String,
 }
 
 /// This is a made-up example of what an outgoing message structure may look like.
@@ -24,9 +24,11 @@ pub(crate) struct OutgoingMessage {
 /// There are some code example in the following URLs:
 /// - https://github.com/awslabs/aws-lambda-rust-runtime/tree/main/examples
 /// - https://github.com/aws-samples/serverless-rust-demo/
-pub(crate) async fn function_handler(event: LambdaEvent<IncomingMessage>) -> Result<OutgoingMessage, Error> {
+pub(crate) async fn function_handler(
+    event: LambdaEvent<IncomingMessage>,
+) -> Result<OutgoingMessage, Error> {
     // Extract some useful info from the request
-    let command = event.payload.command;
+    let command = event.payload.user;
 
     // Prepare the outgoing message
     let resp = OutgoingMessage {
@@ -45,7 +47,12 @@ mod tests {
 
     #[tokio::test]
     async fn test_generic_handler() {
-        let event = LambdaEvent::new(IncomingMessage { command: "test".to_string() }, Context::default());
+        let event = LambdaEvent::new(
+            IncomingMessage {
+                user: "test".to_string(),
+            },
+            Context::default(),
+        );
         let response = function_handler(event).await.unwrap();
         assert_eq!(response.msg, "Command test.");
     }
