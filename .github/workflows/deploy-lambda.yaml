@@ -19,14 +19,14 @@ jobs:
       - name: Zip bootstrap
         run: |
           zip -j \
-            ${{ inputs.name }}/target/lambda/${{ inputs.name }}/bootstrap.zip \
+            ${{ inputs.name }}/target/lambda/${{ inputs.name }}/register-users.zip \
             ${{ inputs.name }}/target/lambda/${{ inputs.name }}/bootstrap
 
       - name: Upload ZIP to s3
         uses: hkusu/s3-upload-action@df0d0d688ce4593c477be764d08f63566dfd968e
         with:
           aws-region: 'eu-west-3'
-          file-path: ${{ inputs.name }}/target/lambda/${{ inputs.name }}/bootstrap.zip          
+          file-path: ${{ inputs.name }}/target/lambda/${{ inputs.name }}/register-users.zip
           destination-dir: bootstraps
           aws-bucket: "deployment-bucket-recordable"
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
