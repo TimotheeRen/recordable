@@ -16,6 +16,10 @@ resource "aws_cognito_user_pool" "user_pool" {
       {##Verify my email##}
     EOT
   }
+
+  lambda_config {
+    post_confirmation = aws_lambda_function.register_user.arn
+  }
 }
 
 resource "aws_cognito_user_pool_domain" "domain" {

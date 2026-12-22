@@ -8,7 +8,7 @@ use nsh_longbridge::{
     ToastKind, toast,
 };
 
-use crate::{JAKARTA, Route, aws_client};
+use crate::{APP_CLIENT_ID, JAKARTA, Route, aws_client};
 
 pub fn register() -> NavPage {
     let username = signal(String::new());
@@ -103,7 +103,7 @@ pub fn register() -> NavPage {
                                         spawn(async move {
                                             match create_user(
                                                 &aws_client().await,
-                                                "7mpasirngrl2n06g8mo2iqhr7i",
+                                                APP_CLIENT_ID,
                                                 username.get(),
                                                 email.get(),
                                                 password.get(),

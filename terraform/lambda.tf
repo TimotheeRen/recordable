@@ -1,4 +1,4 @@
-resource "aws_lambda_function" "register-user" {
+resource "aws_lambda_function" "register_user" {
   function_name     = "registerUser"
   role              = aws_iam_role.registerUser.arn
   s3_bucket         = aws_s3_bucket.deployment_bucket.bucket
@@ -26,4 +26,11 @@ data "aws_iam_policy_document" "registerUser_assume_role" {
       type        = "Service"
     }
   }
+}
+
+resource "aws_lambda_permission" "register_users" {
+  action        = "lambda:InvokeFunction"
+  function_name = aws_lambda_function.register_user.function_name
+  principal     = "cognito-idp.amazonaws.com"
+  source_arn    = aws_cognito_user_pool.user_pool.arn
 }

@@ -39,6 +39,8 @@ pub fn App() -> impl IntoElement {
     app_window().id("main").content(auth)
 }
 
+const APP_CLIENT_ID: &str = "4ffp091ghqo8c2q6ecc4an0f36";
+
 pub(crate) fn aws_http_client() -> SharedHttpClient {
     let trust_store = {
         #[cfg(target_os = "android")]

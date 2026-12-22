@@ -4,7 +4,7 @@ use nsh_core::prelude::*;
 use nsh_longbridge::{ButtonVariant, ToastKind, toast};
 use nsh_secure_storage::{SecureStorage, SecureStorageOptions, WriteOptions};
 
-use crate::{JAKARTA, Route, aws_client};
+use crate::{APP_CLIENT_ID, JAKARTA, Route, aws_client};
 
 pub fn login(routes: Signal<Vec<Route>>) -> NavPage {
     let username = signal(String::new());
@@ -58,7 +58,7 @@ pub fn login(routes: Signal<Vec<Route>>) -> NavPage {
                                     spawn(async move {
                                         match sign_in(
                                             &aws_client().await,
-                                            "7mpasirngrl2n06g8mo2iqhr7i",
+                                            APP_CLIENT_ID,
                                             username.get(),
                                             password.get(),
                                         ).await {
