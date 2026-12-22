@@ -11,8 +11,16 @@ pub(crate) struct Event {
     pub region: String,
     pub user_pool_id: String,
     pub user_name: String,
+    pub caller_context: CallerContext,
     pub request: Request,
     pub response: Response,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct CallerContext {
+    pub aws_sdk_version: String,
+    pub client_id: String,
 }
 
 #[derive(Deserialize)]
