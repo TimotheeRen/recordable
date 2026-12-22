@@ -11,7 +11,7 @@ resource "aws_s3_object" "register_users" {
 }
 
 resource "aws_s3_bucket" "deployment_bucket" {
-  bucket_prefix = "deployment-bucket-"
+  bucket = "deployment-bucket-recordable"
 }
 
 resource "aws_s3_bucket_versioning" "deployment_bucket" {
