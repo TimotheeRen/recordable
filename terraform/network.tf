@@ -1,0 +1,100 @@
+resource "aws_vpc" "recordable" {
+  cidr_block = "10.0.0.0/16"
+}
+
+resource "aws_subnet" "compute" {
+  vpc_id            = aws_vpc.recordable.id
+  cidr_block        = "10.0.1.0/24"
+  availability_zone = "eu-west-3a"
+}
+
+resource "aws_subnet" "storage_A" {
+  vpc_id            = aws_vpc.recordable.id
+  cidr_block        = "10.0.2.0/24"
+  availability_zone = "eu-west-3a"
+}
+
+resource "aws_subnet" "storage_B" {
+  vpc_id            = aws_vpc.recordable.id
+  cidr_block        = "10.0.3.0/24"
+  availability_zone = "eu-west-3b"
+}
+
+resource "aws_network_acl" "compute" {
+  vpc_id = aws_vpc.recordable.id
+
+  subnet_ids = [
+    aws_subnet.compute.id
+  ]
+
+  ingress {
+    protocol   = "tcp"
+    rule_no    = 100
+    action     = "allow"
+    cidr_block = "10.0.2.0/23"
+    from_port  = 1024
+    to_port    = 65535
+  }
+
+  egress {
+    protocol   = "tcp"
+    rule_no    = 100
+    action     = "allow"
+    cidr_block = "10.0.2.0/23"
+    from_port  = 5432
+    to_port    = 5432
+  }
+}
+
+resource "aws_network_acl" "db" {
+  vpc_id = aws_vpc.recordable.id
+
+  subnet_ids = [
+    aws_subnet.storage_A.id,
+    aws_subnet.storage_B.id,
+  ]
+
+  ingress {
+    protocol   = "tcp"
+    rule_no    = 100
+    action     = "allow"
+    cidr_block = aws_subnet.compute.cidr_block
+    from_port  = 5432
+    to_port    = 5432
+  }
+
+  egress {
+    protocol   = "tcp"
+    rule_no    = 100
+    action     = "allow"
+    cidr_block = aws_subnet.compute.cidr_block
+    from_port  = 1024
+    to_port    = 65535
+  }
+}
+
+resource "aws_security_group" "lambda" {
+  vpc_id = aws_vpc.recordable.id
+}
+
+resource "aws_security_group" "db" {
+  vpc_id = aws_vpc.recordable.id
+}
+
+resource "aws_vpc_security_group_egress_rule" "lambda" {
+  security_group_id            = aws_security_group.lambda.id
+  referenced_security_group_id = aws_security_group.db.id
+
+  ip_protocol = "tcp"
+  from_port   = 5432
+  to_port     = 5432
+}
+
+resource "aws_vpc_security_group_ingress_rule" "db" {
+  security_group_id            = aws_security_group.db.id
+  referenced_security_group_id = aws_security_group.lambda.id
+
+  ip_protocol = "tcp"
+  from_port   = 5432
+  to_port     = 5432
+}

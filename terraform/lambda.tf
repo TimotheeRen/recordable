@@ -9,6 +9,11 @@ resource "aws_lambda_function" "register_user" {
   handler = "bootstrap"
 
   depends_on = [aws_s3_bucket.deployment_bucket]
+
+  vpc_config {
+    subnet_ids         = [aws_subnet.compute.id]
+    security_group_ids = [aws_security_group.lambda.id]
+  }
 }
 
 resource "aws_iam_role" "registerUser" {
