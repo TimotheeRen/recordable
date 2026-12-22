@@ -26,7 +26,7 @@ jobs:
         uses: hkusu/s3-upload-action@df0d0d688ce4593c477be764d08f63566dfd968e
         with:
           aws-region: 'eu-west-3'
-          file-path: "./bootstraps/bootstraps.zip"
+          file-path: ${{ inputs.name }}/target/lambda/${{ inputs.name }}/bootstrap.zip          
           destination-dir: bootstraps
           aws-bucket: "deployment-bucket-recordable"
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
