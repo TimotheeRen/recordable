@@ -3,7 +3,7 @@ use std::collections::HashMap;
 use lambda_runtime::{tracing::info, Error, LambdaEvent};
 use serde::{Deserialize, Serialize};
 
-#[derive(Deserialize)]
+#[derive(Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct Event {
     pub version: Option<String>,
@@ -16,14 +16,14 @@ pub(crate) struct Event {
     pub response: Response,
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct CallerContext {
     pub aws_sdk_version: String,
     pub client_id: String,
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct Request {
     pub user_attributes: HashMap<String, String>,
@@ -35,7 +35,7 @@ pub(crate) struct Request {
 #[derive(Serialize, Deserialize)]
 pub(crate) struct Response {}
 
-pub(crate) async fn function_handler(event: LambdaEvent<Event>) -> Result<Response, Error> {
+pub(crate) async fn function_handler(event: LambdaEvent<Event>) -> Result<Event, Error> {
     let email = event
         .payload
         .request
@@ -46,7 +46,7 @@ pub(crate) async fn function_handler(event: LambdaEvent<Event>) -> Result<Respon
         })?;
     info!("User's email: {}", email);
 
-    Ok(Response {})
+    Ok(event.payload)
 }
 
 #[cfg(test)]
