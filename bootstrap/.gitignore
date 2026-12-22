@@ -1,0 +1,12 @@
+.android/
+.terraform/
+
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+
+# Local configuration
+local.properties

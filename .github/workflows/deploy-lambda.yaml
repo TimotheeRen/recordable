@@ -14,7 +14,8 @@ jobs:
   reusable_workflow_job:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+      - name: Checkout repository
+        uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
 
       - name: Zip bootstrap
         run: |
@@ -32,3 +33,14 @@ jobs:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           bucket-root: '/'
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v4
+
+      - name: Apply Terraform
+        run: |
+          terraform fmt -check -recursive
+          terraform init -input=false
+          terraform validate -json
+          terraform plan -out=tfplan -input=false -detailed-exitcode
+          terraform apply -input=false tfplan
