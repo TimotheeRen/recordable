@@ -8,11 +8,19 @@ resource "aws_lambda_function" "register_user" {
   runtime = "provided.al2023"
   handler = "bootstrap"
 
-  depends_on = [aws_s3_bucket.deployment_bucket]
+  depends_on = [aws_s3_bucket.deployment_bucket, aws_iam_role_policy_attachment.register_user_vpc]
 
   vpc_config {
     subnet_ids         = [aws_subnet.compute.id]
     security_group_ids = [aws_security_group.lambda.id]
+  }
+  environment {
+    variables = {
+      DB_HOST       = aws_rds_cluster.users.endpoint
+      DB_PORT       = 5432
+      DB_NAME       = aws_rds_cluster.users.database_name
+      DB_SECRET_ARN = aws_rds_cluster.users.master_user_secret[0].secret_arn
+    }
   }
 }
 
@@ -38,4 +46,9 @@ resource "aws_lambda_permission" "register_users" {
   function_name = aws_lambda_function.register_user.function_name
   principal     = "cognito-idp.amazonaws.com"
   source_arn    = aws_cognito_user_pool.user_pool.arn
+}
+
+resource "aws_iam_role_policy_attachment" "register_user_vpc" {
+  role       = aws_iam_role.registerUser.name
+  policy_arn = "arn:aws:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole"
 }
