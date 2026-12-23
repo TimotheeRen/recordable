@@ -22,7 +22,12 @@ jobs:
         with:
           channel: '1.100.1'
           bins: cargo-lambda
-          target: 'x86_64-unknown-linux-musl'
+          targets: 'x86_64-unknown-linux-musl'
+
+      - name: Setup Zig
+        uses: mlugg/setup-zig@v1
+        with:
+          version: '0.14.0'
 
       - name: Build lambda package
         working-directory: ./${{ inputs.name }}
