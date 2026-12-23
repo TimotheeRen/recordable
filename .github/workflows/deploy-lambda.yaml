@@ -19,6 +19,7 @@ jobs:
 
       - name: Setup rust toolchain
         uses: moonrepo/setup-rust@v1
+        working-directory: ./${{ inputs.name }}
         with:
           channel: '1.100.1'
           bins: cargo-lambda
