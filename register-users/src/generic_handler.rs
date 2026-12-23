@@ -1,7 +1,9 @@
-use std::collections::HashMap;
+use std::{collections::HashMap, env};
 
+use aws_config::{BehaviorVersion, Region};
 use lambda_runtime::{tracing::info, Error, LambdaEvent};
 use serde::{Deserialize, Serialize};
+use sqlx::{Pool, Postgres};
 
 #[derive(Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -36,6 +38,29 @@ pub(crate) struct Request {
 pub(crate) struct Response {}
 
 pub(crate) async fn function_handler(event: LambdaEvent<Event>) -> Result<Event, Error> {
+    let db_host: &String = &env::var("DB_HOST").unwrap();
+    let db_port: &String = &env::var("DB_PORT").unwrap();
+    let db_name: &String = &env::var("DB_NAME").unwrap();
+    let db_secret_arn: &String = &env::var("DB_SECRET_ARN").unwrap();
+
+    let config = aws_config::defaults(BehaviorVersion::latest()).load().await;
+
+    let secret_manager = aws_sdk_secretsmanager::Client::new(&config);
+
+    let secret_output = secret_manager
+        .get_secret_value()
+        .secret_id(db_secret_arn)
+        .send()
+        .await
+        .unwrap();
+
+    let db_password = secret_output.secret_string.unwrap();
+
+    let db_url = format!(
+        "postgres://postgres:{}@{}/{}",
+        db_password, db_host, db_name
+    );
+
     let email = event
         .payload
         .request
@@ -44,7 +69,8 @@ pub(crate) async fn function_handler(event: LambdaEvent<Event>) -> Result<Event,
         .ok_or_else(|| {
             std::io::Error::new(std::io::ErrorKind::InvalidData, "Missing email attribute")
         })?;
-    info!("User's email: {}", email);
+
+    let pool: Pool<Postgres> = Pool::connect(&db_url).await.unwrap();
 
     Ok(event.payload)
 }

@@ -1,5 +1,2 @@
-target/*
-!target/lambda/
-target/lambda/*
-!target/lambda/**
-.android
+.target/
+.android/

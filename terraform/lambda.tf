@@ -8,7 +8,7 @@ resource "aws_lambda_function" "register_user" {
   runtime = "provided.al2023"
   handler = "bootstrap"
 
-  depends_on = [aws_s3_bucket.deployment_bucket, aws_iam_role_policy_attachment.register_user_vpc]
+  depends_on = [aws_s3_bucket.deployment_bucket, aws_iam_role_policy_attachment.register_user_vpc, aws_iam_role_policy.register_users_secret_manager]
 
   vpc_config {
     subnet_ids         = [aws_subnet.compute.id]
@@ -52,3 +52,21 @@ resource "aws_iam_role_policy_attachment" "register_user_vpc" {
   role       = aws_iam_role.registerUser.name
   policy_arn = "arn:aws:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole"
 }
+
+resource "aws_iam_role_policy" "register_users_secret_manager" {
+  policy = data.aws_iam_policy_document.register_users_secret_manager.json
+  role   = aws_iam_role.registerUser.name
+}
+
+data "aws_iam_policy_document" "register_users_secret_manager" {
+  statement {
+    effect = "Allow"
+    actions = [
+      "secretsmanager:GetSecretValue",
+    ]
+    resources = [
+      aws_rds_cluster.users.master_user_secret[0].secret_arn
+    ]
+  }
+}
+

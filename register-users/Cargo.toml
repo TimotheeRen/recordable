@@ -8,3 +8,6 @@ edition = "2021"
 lambda_runtime = "1.0.1"
 serde = "1"
 tokio = { version = "1", features = ["macros"] }
+sqlx = { version = "0.9.1", features = ["postgres"] }
+aws-sdk-secretsmanager = "1.133.0"
+aws-config = "1.15.0"
