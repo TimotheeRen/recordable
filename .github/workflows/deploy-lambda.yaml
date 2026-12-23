@@ -19,14 +19,14 @@ jobs:
 
       - name: Setup rust toolchain
         uses: moonrepo/setup-rust@v1
-        working-directory: ./${{ inputs.name }}
         with:
           channel: '1.100.1'
           bins: cargo-lambda
           target: 'x86_64-unknown-linux-musl'
 
       - name: Build lambda package
-        run: cargo lambda build --release
+        working-directory: ./${{ inputs.name }}
+        run: cargo lambda build --target=x86_64-unknown-linux-musl
 
       - name: Zip bootstrap
         run: |
