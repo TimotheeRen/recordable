@@ -12,4 +12,3 @@ output "database_name" {
   value = aws_rds_cluster.users.database_name
   type  = string
 }
-

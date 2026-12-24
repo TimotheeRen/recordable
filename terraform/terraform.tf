@@ -19,3 +19,7 @@ terraform {
 provider "aws" {
   region = "eu-west-3"
 }
+
+provider "atlas" {
+  dev_url = "docker://postgres/18/dev"
+}

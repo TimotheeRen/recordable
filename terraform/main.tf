@@ -38,3 +38,16 @@ module "transcribe" {
 
   identity_pool_id = module.cognito.identity_pool_id
 }
+
+module "atlas" {
+  source = "./atlas"
+
+  db_endpoint   = module.aurora.database_endpoint
+  db_port       = 5432
+  db_secret_arn = module.aurora.secret_arn
+
+  providers = {
+    atlas = atlas
+    aws   = aws
+  }
+}
