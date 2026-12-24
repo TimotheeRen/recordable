@@ -11,7 +11,7 @@ data "aws_iam_policy_document" "transcribe_assume_role" {
     condition {
       test     = "StringEquals"
       variable = "cognito-identity.amazonaws.com:aud"
-      values   = [aws_cognito_identity_pool.identity_pool.id]
+      values   = [var.identity_pool_id]
     }
 
     condition {
@@ -44,7 +44,7 @@ resource "aws_iam_policy" "transcribe" {
 }
 
 resource "aws_cognito_identity_pool_roles_attachment" "transcribe_attachement" {
-  identity_pool_id = aws_cognito_identity_pool.identity_pool.id
+  identity_pool_id = var.identity_pool_id
 
   roles = {
     authenticated = aws_iam_role.transcribe_role.arn

@@ -8,6 +8,10 @@ terraform {
       source  = "hashicorp/archive"
       version = "~> 2.8.1"
     }
+    atlas = {
+      source  = "ariga/atlas"
+      version = "0.10.3"
+    }
   }
   required_version = ">= 1.16.6"
 }

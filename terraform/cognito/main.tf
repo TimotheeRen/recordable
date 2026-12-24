@@ -18,7 +18,7 @@ resource "aws_cognito_user_pool" "user_pool" {
   }
 
   lambda_config {
-    post_confirmation = aws_lambda_function.register_user.arn
+    post_confirmation = var.lambda_function_arn
   }
 }
 

@@ -5,7 +5,7 @@ resource "aws_rds_cluster" "users" {
   master_username             = "postgres"
   manage_master_user_password = true
 
-  vpc_security_group_ids = [aws_security_group.db.id]
+  vpc_security_group_ids = var.security_groups
 
   db_subnet_group_name = aws_db_subnet_group.users.name
 
@@ -27,5 +27,5 @@ resource "aws_rds_cluster_instance" "users" {
 }
 
 resource "aws_db_subnet_group" "users" {
-  subnet_ids = [aws_subnet.storage_A.id, aws_subnet.storage_B.id]
+  subnet_ids = var.subnets
 }

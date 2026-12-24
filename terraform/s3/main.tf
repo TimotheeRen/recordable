@@ -1,6 +1,6 @@
 data "archive_file" "register_users" {
   type        = "zip"
-  source_file = "${path.module}/../register-users/target/lambda/register-users/bootstrap"
+  source_file = "${path.module}/../../register-users/target/lambda/register-users/bootstrap"
   output_path = "${path.module}/bootstraps/register-users.zip"
 }
 

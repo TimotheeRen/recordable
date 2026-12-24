@@ -1,25 +1,25 @@
 resource "aws_lambda_function" "register_user" {
   function_name     = "registerUser"
   role              = aws_iam_role.registerUser.arn
-  s3_bucket         = aws_s3_bucket.deployment_bucket.bucket
-  s3_key            = aws_s3_object.register_users.key
-  s3_object_version = aws_s3_object.register_users.version_id
+  s3_bucket         = var.deployment_bucket
+  s3_key            = var.register_users_key
+  s3_object_version = var.register_users_version_id
 
   runtime = "provided.al2023"
   handler = "bootstrap"
 
-  depends_on = [aws_s3_bucket.deployment_bucket, aws_iam_role_policy_attachment.register_user_vpc, aws_iam_role_policy.register_users_secret_manager]
+  depends_on = [var.deployment_bucket, aws_iam_role_policy_attachment.register_user_vpc, aws_iam_role_policy.register_users_secret_manager]
 
   vpc_config {
-    subnet_ids         = [aws_subnet.compute.id]
-    security_group_ids = [aws_security_group.lambda.id]
+    subnet_ids         = [var.subnet_compute_id]
+    security_group_ids = [var.security_group_lambda_id]
   }
   environment {
     variables = {
-      DB_HOST       = aws_rds_cluster.users.endpoint
+      DB_HOST       = var.database_endpoint
       DB_PORT       = 5432
-      DB_NAME       = aws_rds_cluster.users.database_name
-      DB_SECRET_ARN = aws_rds_cluster.users.master_user_secret[0].secret_arn
+      DB_NAME       = var.database_name
+      DB_SECRET_ARN = var.secret_arn
     }
   }
 }
@@ -45,7 +45,7 @@ resource "aws_lambda_permission" "register_users" {
   action        = "lambda:InvokeFunction"
   function_name = aws_lambda_function.register_user.function_name
   principal     = "cognito-idp.amazonaws.com"
-  source_arn    = aws_cognito_user_pool.user_pool.arn
+  source_arn    = var.secret_pool_arn
 }
 
 resource "aws_iam_role_policy_attachment" "register_user_vpc" {
@@ -65,7 +65,7 @@ data "aws_iam_policy_document" "register_users_secret_manager" {
       "secretsmanager:GetSecretValue",
     ]
     resources = [
-      aws_rds_cluster.users.master_user_secret[0].secret_arn
+      var.secret_arn
     ]
   }
 }
