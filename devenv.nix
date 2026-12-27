@@ -18,6 +18,8 @@
     cargo-lambda
     postgresql
     terraform
+    easyrsa
+    openvpn
   ];
 
   android = {

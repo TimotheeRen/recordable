@@ -17,3 +17,13 @@ output "transcribe_role_arn" {
 output "deployment_bucket_name" {
   value = module.s3.deployment_bucket
 }
+
+output "client_certificate" {
+  value     = module.acm.client_certificate
+  sensitive = true
+}
+
+output "client_private_key" {
+  value     = module.acm.client_private_key
+  sensitive = true
+}

@@ -1,16 +1,16 @@
 module "aurora" {
-  source = "./aurora"
+  source = "../modules/aurora"
 
   subnets         = [module.vpc.subnet_storage_A_id, module.vpc.subnet_storage_B_id]
   security_groups = [module.vpc.security_group_db_id]
 }
 
 module "vpc" {
-  source = "./vpc"
+  source = "../modules/vpc"
 }
 
 module "lambda" {
-  source = "./lambda"
+  source = "../modules/lambda"
 
   deployment_bucket         = module.s3.deployment_bucket
   secret_pool_arn           = module.cognito.user_pool_arn
@@ -24,22 +24,22 @@ module "lambda" {
 }
 
 module "s3" {
-  source = "./s3"
+  source = "../modules/s3"
 }
 
 module "cognito" {
-  source = "./cognito"
+  source = "../modules/cognito"
 
   lambda_function_arn = module.lambda.lambda_function_arn
 }
 
 module "transcribe" {
-  source = "./transcribe"
+  source = "../modules/transcribe"
 
   identity_pool_id = module.cognito.identity_pool_id
 }
 
-module "atlas" {
+/*module "atlas" {
   source = "./atlas"
 
   db_endpoint   = module.aurora.database_endpoint
@@ -50,4 +50,15 @@ module "atlas" {
     atlas = atlas
     aws   = aws
   }
+}*/
+
+module "client_vpn" {
+  source = "../modules/client_vpn"
+
+
+  server_certificate_arn = module.acm.server_certificate_arn
+}
+
+module "acm" {
+  source = "../modules/acm"
 }

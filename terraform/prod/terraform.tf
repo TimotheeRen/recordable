@@ -12,6 +12,10 @@ terraform {
       source  = "ariga/atlas"
       version = "0.10.3"
     }
+    tls = {
+      source  = "hashicorp/tls"
+      version = "4.4.2"
+    }
   }
   required_version = ">= 1.16.6"
 }
