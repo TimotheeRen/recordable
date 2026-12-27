@@ -57,6 +57,7 @@ module "client_vpn" {
 
 
   server_certificate_arn = module.acm.server_certificate_arn
+  subnet_compute_id      = module.vpc.subnet_compute_id
 }
 
 module "acm" {

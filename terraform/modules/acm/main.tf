@@ -1,6 +1,6 @@
 resource "aws_acm_certificate" "server" {
   private_key_wo         = tls_private_key.server.private_key_pem
-  private_key_wo_version = 1
+  private_key_wo_version = 3
 
   certificate_body  = tls_locally_signed_cert.server.cert_pem
   certificate_chain = tls_self_signed_cert.ca.cert_pem
@@ -14,7 +14,7 @@ resource "tls_private_key" "ca" {
 resource "tls_self_signed_cert" "ca" {
   private_key_pem = tls_private_key.ca.private_key_pem
   subject {
-    common_name  = "server"
+    common_name  = "ca"
     organization = "Timothee Ren"
   }
 
@@ -66,7 +66,7 @@ resource "tls_private_key" "client" {
 resource "tls_cert_request" "client" {
   private_key_pem = tls_private_key.client.private_key_pem
   subject {
-    common_name  = "server"
+    common_name  = "client"
     organization = "Timothee Ren"
   }
 }

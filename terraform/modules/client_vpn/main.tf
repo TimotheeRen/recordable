@@ -9,3 +9,8 @@ resource "aws_ec2_client_vpn_endpoint" "client_vpn" {
     root_certificate_chain_arn = var.server_certificate_arn
   }
 }
+
+resource "aws_ec2_client_vpn_network_association" "storage" {
+  client_vpn_endpoint_id = aws_ec2_client_vpn_endpoint.client_vpn.id
+  subnet_id              = var.subnet_compute_id
+}
