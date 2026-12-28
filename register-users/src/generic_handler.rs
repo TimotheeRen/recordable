@@ -3,6 +3,7 @@ use std::{collections::HashMap, env};
 use aws_config::{BehaviorVersion, Region};
 use lambda_runtime::{tracing::info, Error, LambdaEvent};
 use serde::{Deserialize, Serialize};
+use serde_json::from_str;
 use sqlx::{query, Pool, Postgres};
 
 #[derive(Deserialize, Serialize)]
@@ -37,6 +38,12 @@ pub(crate) struct Request {
 #[derive(Serialize, Deserialize)]
 pub(crate) struct Response {}
 
+#[derive(Deserialize)]
+struct DbCredentials {
+    username: String,
+    password: String,
+}
+
 pub(crate) async fn function_handler(event: LambdaEvent<Event>) -> Result<Event, Error> {
     info!("Initialization the function...");
 
@@ -58,11 +65,15 @@ pub(crate) async fn function_handler(event: LambdaEvent<Event>) -> Result<Event,
         .await
         .unwrap();
 
-    let db_password = secret_output.secret_string.unwrap();
+    let db_credentials = secret_output.secret_string.ok_or_else(|| {
+        std::io::Error::new(std::io::ErrorKind::NotFound, "Can't retreave the secret")
+    })?;
+
+    let db_password: DbCredentials = from_str(&db_credentials)?;
 
     let db_url = format!(
-        "postgres://postgres:{}@{}/{}",
-        db_password, db_host, db_name
+        "postgres://postgres:{}@{}/{}:{}",
+        db_password.password, db_host, db_name, db_port
     );
 
     info!("Extracting the payload...");

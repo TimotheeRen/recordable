@@ -7,6 +7,7 @@ edition = "2021"
 
 lambda_runtime = "1.0.1"
 serde = "1"
+serde_json = "1.0.157"
 tokio = { version = "1", features = ["macros"] }
 sqlx = { version = "0.9.1", features = ["postgres"] }
 aws-sdk-secretsmanager = "1.133.0"
