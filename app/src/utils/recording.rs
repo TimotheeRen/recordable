@@ -131,9 +131,9 @@ fn to_audio_event(chunk: AudioChunk) -> AudioStream {
 const IDENTITY_REGION: &str = "eu-west-3";
 const TRANSCRIBE_REGION: &str = "eu-west-1";
 
-const IDENTITY_POOL_ID: &str = "eu-west-3:39b6962c-ecaa-4eda-b7f3-180aee662a96";
+const IDENTITY_POOL_ID: &str = "eu-west-3:fbbe4725-7a2b-4898-8ddd-3e5acefffaa1";
 
-const USER_POOL_PROVIDER: &str = "cognito-idp.eu-west-3.amazonaws.com/eu-west-3_iLnwDEuW8";
+const USER_POOL_PROVIDER: &str = "cognito-idp.eu-west-3.amazonaws.com/eu-west-3_YENenQyKy/";
 
 async fn get_transcribe_credentials(
     id_token: &str,
