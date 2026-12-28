@@ -38,6 +38,8 @@ pub(crate) struct Request {
 pub(crate) struct Response {}
 
 pub(crate) async fn function_handler(event: LambdaEvent<Event>) -> Result<Event, Error> {
+    info!("Initialization the function...");
+
     let db_host: &String = &env::var("DB_HOST").unwrap();
     let db_port: &String = &env::var("DB_PORT").unwrap();
     let db_name: &String = &env::var("DB_NAME").unwrap();
