@@ -29,3 +29,13 @@ resource "aws_rds_cluster_instance" "users" {
 resource "aws_db_subnet_group" "users" {
   subnet_ids = var.subnets
 }
+
+data "aws_secretsmanager_secret_version" "users" {
+  secret_id = aws_rds_cluster.users.master_user_secret[0].secret_arn
+}
+
+locals {
+  db_credentials = jsondecode(
+    data.aws_secretsmanager_secret_version.users.secret_string
+  )
+}

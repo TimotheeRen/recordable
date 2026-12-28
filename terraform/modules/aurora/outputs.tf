@@ -12,3 +12,8 @@ output "database_name" {
   value = aws_rds_cluster.users.database_name
   type  = string
 }
+
+output "database_url" {
+  value = "postgres://postgres:${urlencode(local.db_credentials.password)}@${aws_rds_cluster.users.endpoint}:5432/recordable?sslmode=require"
+  type  = string
+}

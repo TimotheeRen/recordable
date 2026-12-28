@@ -1,8 +1,4 @@
-variable "db_endpoint" {
-  type = string
-}
-
-variable "db_port" {
+variable "db_url" {
   type = string
 }
 

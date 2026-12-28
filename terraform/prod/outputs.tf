@@ -28,6 +28,11 @@ output "client_private_key" {
   sensitive = true
 }
 
-output "database_endpoint" {
-  value = module.aurora.database_endpoint
+output "database_secret_arn" {
+  value = module.aurora.secret_arn
+}
+
+output "database_url" {
+  value     = module.aurora.database_url
+  sensitive = true
 }
