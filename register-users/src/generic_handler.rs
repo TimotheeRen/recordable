@@ -3,7 +3,7 @@ use std::{collections::HashMap, env};
 use aws_config::{BehaviorVersion, Region};
 use lambda_runtime::{tracing::info, Error, LambdaEvent};
 use serde::{Deserialize, Serialize};
-use sqlx::{Pool, Postgres};
+use sqlx::{query, Pool, Postgres};
 
 #[derive(Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -71,6 +71,10 @@ pub(crate) async fn function_handler(event: LambdaEvent<Event>) -> Result<Event,
         })?;
 
     let pool: Pool<Postgres> = Pool::connect(&db_url).await.unwrap();
+
+    query("INSERT INTO users VALUES ('username', 'visitor', 5)")
+        .execute(&pool)
+        .await;
 
     Ok(event.payload)
 }
