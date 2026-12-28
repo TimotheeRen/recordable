@@ -1,5 +1,7 @@
 resource "aws_vpc" "recordable" {
-  cidr_block = "10.0.0.0/16"
+  cidr_block           = "10.0.0.0/16"
+  enable_dns_support   = true
+  enable_dns_hostnames = true
 }
 
 resource "aws_subnet" "compute" {
@@ -77,6 +79,10 @@ resource "aws_security_group" "lambda" {
   vpc_id = aws_vpc.recordable.id
 }
 
+resource "aws_security_group" "secretsmanager" {
+  vpc_id = aws_vpc.recordable.id
+}
+
 resource "aws_security_group" "db" {
   vpc_id = aws_vpc.recordable.id
 }
@@ -84,10 +90,10 @@ resource "aws_security_group" "db" {
 resource "aws_vpc_security_group_egress_rule" "lambda" {
   security_group_id            = aws_security_group.lambda.id
   referenced_security_group_id = aws_security_group.db.id
+  ip_protocol                  = "tcp"
 
-  ip_protocol = "tcp"
-  from_port   = 5432
-  to_port     = 5432
+  from_port = 5432
+  to_port   = 5432
 }
 
 resource "aws_vpc_security_group_ingress_rule" "db" {
@@ -97,4 +103,39 @@ resource "aws_vpc_security_group_ingress_rule" "db" {
   ip_protocol = "tcp"
   from_port   = 5432
   to_port     = 5432
+}
+
+resource "aws_vpc_security_group_ingress_rule" "secretsmanager_to_lambda" {
+  security_group_id            = aws_security_group.secretsmanager.id
+  referenced_security_group_id = aws_security_group.lambda.id
+
+  ip_protocol = "tcp"
+  from_port   = 443
+  to_port     = 443
+}
+
+
+resource "aws_vpc_security_group_egress_rule" "lambda_to_secretsmanager" {
+  security_group_id            = aws_security_group.lambda.id
+  referenced_security_group_id = aws_security_group.secretsmanager.id
+
+  ip_protocol = "tcp"
+  from_port   = 443
+  to_port     = 443
+}
+
+resource "aws_vpc_endpoint" "secretmanager" {
+  vpc_id            = aws_vpc.recordable.id
+  service_name      = "com.amazonaws.eu-west-3.secretsmanager"
+  vpc_endpoint_type = "Interface"
+
+  subnet_ids = [
+    aws_subnet.compute.id
+  ]
+
+  security_group_ids = [
+    aws_security_group.secretsmanager.id
+  ]
+
+  private_dns_enabled = true
 }
