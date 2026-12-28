@@ -72,8 +72,8 @@ pub(crate) async fn function_handler(event: LambdaEvent<Event>) -> Result<Event,
     let db_password: DbCredentials = from_str(&db_credentials)?;
 
     let db_url = format!(
-        "postgres://postgres:{}@{}/{}:{}",
-        db_password.password, db_host, db_name, db_port
+        "postgres://postgres:{}@{}/{}",
+        db_password.password, db_host, db_name
     );
 
     info!("Extracting the payload...");
