@@ -18,21 +18,6 @@ output "deployment_bucket_name" {
   value = module.s3.deployment_bucket
 }
 
-output "ca_certificate" {
-  value     = module.acm.ca_certificate
-  sensitive = true
-}
-
-output "server_certificate" {
-  value     = module.acm.server_certificate
-  sensitive = true
-}
-
-output "server_private_key" {
-  value     = module.acm.server_private_key
-  sensitive = true
-}
-
 output "client_certificate" {
   value     = module.acm.client_certificate
   sensitive = true
@@ -41,4 +26,8 @@ output "client_certificate" {
 output "client_private_key" {
   value     = module.acm.client_private_key
   sensitive = true
+}
+
+output "database_endpoint" {
+  value = module.aurora.database_endpoint
 }

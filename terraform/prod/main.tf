@@ -58,6 +58,8 @@ module "client_vpn" {
 
   server_certificate_arn = module.acm.server_certificate_arn
   subnet_compute_id      = module.vpc.subnet_compute_id
+  security_group         = module.vpc.security_group_lambda_id
+  vpc_cidr               = module.vpc.vpc_cidr
 }
 
 module "acm" {

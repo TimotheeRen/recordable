@@ -3,6 +3,11 @@ output "vpc_id" {
   type  = string
 }
 
+output "vpc_cidr" {
+  value = aws_vpc.recordable.cidr_block
+  type  = string
+}
+
 output "subnet_compute_id" {
   value = aws_subnet.compute.id
   type  = string
