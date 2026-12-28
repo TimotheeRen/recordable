@@ -47,6 +47,8 @@ pub(crate) async fn function_handler(event: LambdaEvent<Event>) -> Result<Event,
 
     let secret_manager = aws_sdk_secretsmanager::Client::new(&config);
 
+    info!("Fetching the secret...");
+
     let secret_output = secret_manager
         .get_secret_value()
         .secret_id(db_secret_arn)
@@ -61,6 +63,8 @@ pub(crate) async fn function_handler(event: LambdaEvent<Event>) -> Result<Event,
         db_password, db_host, db_name
     );
 
+    info!("Extracting the payload...");
+
     let email = event
         .payload
         .request
@@ -70,11 +74,17 @@ pub(crate) async fn function_handler(event: LambdaEvent<Event>) -> Result<Event,
             std::io::Error::new(std::io::ErrorKind::InvalidData, "Missing email attribute")
         })?;
 
+    info!("Attempting to connect to the DB...");
+
     let pool: Pool<Postgres> = Pool::connect(&db_url).await.unwrap();
+
+    info!("DB pool successfully created.");
 
     query("INSERT INTO users VALUES ('username', 'visitor', 5)")
         .execute(&pool)
         .await;
+
+    info!("New user created.");
 
     Ok(event.payload)
 }
