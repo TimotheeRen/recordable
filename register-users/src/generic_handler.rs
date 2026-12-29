@@ -77,7 +77,7 @@ pub(crate) async fn function_handler(event: LambdaEvent<Event>) -> Result<Event,
     );
 
     let db_url = format!(
-        "postgres://postgres:{}@{}:{}/{}",
+        "postgres://postgres:{}@{}:{}/{}?sslmode=require",
         db_password, db_host, db_port, db_name
     );
 
