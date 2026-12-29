@@ -91,7 +91,10 @@ pub(crate) async fn function_handler(event: LambdaEvent<Event>) -> Result<Event,
 
     info!("[PURELY EXPERIMENTAL] DB URL: {}", db_url);
 
-    let pool: Pool<Postgres> = Pool::connect(&db_url).await.unwrap();
+    let pool: Pool<Postgres> = Pool::connect(&db_url).await.map_err(|e| {
+        eprintln!("Error while connecting to the DB: {e}");
+        e
+    })?;
 
     info!("DB pool successfully created.");
 
