@@ -48,7 +48,7 @@ pub(crate) async fn function_handler(event: LambdaEvent<Event>) -> Result<Event,
     info!("Initialization the function...");
 
     let db_host: &String = &env::var("DB_HOST").unwrap();
-    let db_port: &String = &env::var("DB_PORT").unwrap();
+    let db_port = 5432;
     let db_name: &String = &env::var("DB_NAME").unwrap();
     let db_secret_arn: &String = &env::var("DB_SECRET_ARN").unwrap();
 
@@ -73,7 +73,10 @@ pub(crate) async fn function_handler(event: LambdaEvent<Event>) -> Result<Event,
 
     let db_url = format!(
         "postgres://postgres:{}@{}:{}/{}",
-        db_password.password, db_host, db_port, db_name
+        db_password.password,
+        db_host,
+        db_port.to_string(),
+        db_name
     );
 
     info!("Extracting the payload...");
