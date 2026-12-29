@@ -9,8 +9,9 @@ resource "aws_codebuild_project" "atlas_migration" {
   }
 
   source {
-    type     = "GITHUB"
-    location = "https://github.com/TimotheeRen/recordable.git"
+    type      = "GITHUB"
+    location  = "https://github.com/TimotheeRen/recordable.git"
+    buildspec = "terraform/atlas/codebuild/buildspec.yml"
   }
 
   artifacts {
