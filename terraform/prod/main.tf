@@ -39,29 +39,10 @@ module "transcribe" {
   identity_pool_id = module.cognito.identity_pool_id
 }
 
-/*module "atlas" {
-  source = "./atlas"
-
-  db_endpoint   = module.aurora.database_endpoint
-  db_port       = 5432
-  db_secret_arn = module.aurora.secret_arn
-
-  providers = {
-    atlas = atlas
-    aws   = aws
-  }
-}*/
-
-module "client_vpn" {
-  source = "../modules/client_vpn"
-
-
-  server_certificate_arn = module.acm.server_certificate_arn
-  subnet_compute_id      = module.vpc.subnet_compute_id
-  security_group         = module.vpc.security_group_lambda_id
-  vpc_cidr               = module.vpc.vpc_cidr
-}
-
 module "acm" {
   source = "../modules/acm"
+}
+
+module "codebuild" {
+  source = "../modules/codebuild"
 }

@@ -1,0 +1,54 @@
+resource "aws_codebuild_project" "atlas_migration" {
+  name         = "atlas_migration"
+  service_role = aws_iam_role.codebuild.arn
+
+  environment {
+    compute_type = "BUILD_GENERAL1_SMALL"
+    image        = "aws/codebuild/amazonlinux-x86_64-standard:6.0"
+    type         = "LINUX_CONTAINER"
+  }
+
+  source {
+    type     = "GITHUB"
+    location = "https://github.com/TimotheeRen/recordable.git"
+  }
+
+  artifacts {
+    type = "NO_ARTIFACTS"
+  }
+}
+
+resource "aws_iam_role" "codebuild" {
+  name               = "codebuild"
+  assume_role_policy = data.aws_iam_policy_document.assume_codebuild.json
+}
+
+data "aws_iam_policy_document" "assume_codebuild" {
+  statement {
+    effect  = "Allow"
+    actions = ["sts:AssumeRole"]
+    principals {
+      type        = "Service"
+      identifiers = ["codebuild.amazonaws.com"]
+    }
+  }
+}
+
+data "aws_iam_policy_document" "codebuild" {
+  statement {
+    effect = "Allow"
+    actions = [
+      "logs:CreateLogGroup",
+      "logs:CreateLogStream",
+      "logs:PutLogEvents",
+    ]
+    resources = [
+      "*"
+    ]
+  }
+}
+
+resource "aws_iam_role_policy" "codebuild" {
+  role   = aws_iam_role.codebuild.name
+  policy = data.aws_iam_policy_document.codebuild.json
+}
