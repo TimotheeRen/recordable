@@ -8,7 +8,14 @@ jobs:
   run-migrations:
     runs-on: ubuntu-latest
     steps:
-      - name: Upload ZIP to s3
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: eu-west-3
+
+      - name: Run CodeBuild job
         uses: aws-actions/aws-codebuild-run-build@7e46c3fa1c1f217e26a73712796b1f78938b534b
         with:
           project-name: atlas-migration
