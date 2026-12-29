@@ -69,11 +69,16 @@ pub(crate) async fn function_handler(event: LambdaEvent<Event>) -> Result<Event,
         std::io::Error::new(std::io::ErrorKind::NotFound, "Can't retreave the secret")
     })?;
 
-    let db_password: DbCredentials = from_str(&db_credentials)?;
+    let db_password_raw: DbCredentials = from_str(&db_credentials)?;
+
+    let db_password = percent_encoding::utf8_percent_encode(
+        &db_password_raw.password,
+        percent_encoding::NON_ALPHANUMERIC,
+    );
 
     let db_url = format!(
         "postgres://postgres:{}@{}:{}/{}",
-        db_password.password, db_host, db_port, db_name
+        db_password, db_host, db_port, db_name
     );
 
     info!("Extracting the payload...");
