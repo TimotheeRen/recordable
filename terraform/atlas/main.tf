@@ -5,5 +5,5 @@ data "atlas_schema" "users" {
 resource "atlas_schema" "users" {
   hcl = data.atlas_schema.users.hcl
 
-  url = var.db_url
+  url = local.db_url
 }
