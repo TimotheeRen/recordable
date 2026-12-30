@@ -8,7 +8,7 @@ phases:
       - sudo yum-config-manager --add-repo https://rpm.releases.hashicorp.com/AmazonLinux/hashicorp.repo
       - sudo yum install terraform -y
       # Atlas
-      curl -sSf https://atlasgo.sh | sh
+      - curl -sSf https://atlasgo.sh | sh
   build:
     commands:
       - cd terraform/atlas
