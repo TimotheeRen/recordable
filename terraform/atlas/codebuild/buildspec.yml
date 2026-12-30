@@ -8,6 +8,4 @@ phases:
       - sudo yum install terraform -y
   build:
     commands:
-      - ls
-      - pwd # Check environment
-      - terraforn version # Check terraform's version
+      - terraform version # Check terraform's version
