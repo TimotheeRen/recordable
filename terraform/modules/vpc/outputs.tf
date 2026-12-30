@@ -23,6 +23,11 @@ output "subnet_storage_B_id" {
   type  = string
 }
 
+output "subnet_storage_nat_public" {
+  value = aws_subnet.nat_public.id
+  type  = string
+}
+
 output "security_group_lambda_id" {
   value = aws_security_group.lambda.id
   type  = string
@@ -30,5 +35,10 @@ output "security_group_lambda_id" {
 
 output "security_group_db_id" {
   value = aws_security_group.db.id
+  type  = string
+}
+
+output "security_group_codebuild" {
+  value = aws_security_group.codebuild.id
   type  = string
 }

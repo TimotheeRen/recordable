@@ -22,6 +22,13 @@ resource "aws_subnet" "storage_B" {
   availability_zone = "eu-west-3b"
 }
 
+resource "aws_subnet" "nat_public" {
+  vpc_id            = aws_vpc.recordable.id
+  cidr_block        = "10.0.4.0/24"
+  availability_zone = "eu-west-3a"
+}
+
+
 resource "aws_network_acl" "compute" {
   vpc_id = aws_vpc.recordable.id
 
@@ -75,6 +82,32 @@ resource "aws_network_acl" "db" {
   }
 }
 
+resource "aws_network_acl" "nat_public" {
+  vpc_id = aws_vpc.recordable.id
+
+  subnet_ids = [
+    aws_subnet.nat_public.id
+  ]
+
+  ingress {
+    protocol   = "tcp"
+    rule_no    = 100
+    action     = "allow"
+    cidr_block = aws_subnet.nat_public.cidr_block
+    from_port  = 1024
+    to_port    = 65535
+  }
+
+  egress {
+    protocol   = "tcp"
+    rule_no    = 100
+    action     = "allow"
+    cidr_block = aws_subnet.nat_public.cidr_block
+    from_port  = 5432
+    to_port    = 5432
+  }
+}
+
 resource "aws_security_group" "lambda" {
   vpc_id = aws_vpc.recordable.id
 }
@@ -84,6 +117,10 @@ resource "aws_security_group" "secretsmanager" {
 }
 
 resource "aws_security_group" "db" {
+  vpc_id = aws_vpc.recordable.id
+}
+
+resource "aws_security_group" "codebuild" {
   vpc_id = aws_vpc.recordable.id
 }
 
@@ -99,6 +136,15 @@ resource "aws_vpc_security_group_egress_rule" "lambda" {
 resource "aws_vpc_security_group_ingress_rule" "db" {
   security_group_id            = aws_security_group.db.id
   referenced_security_group_id = aws_security_group.lambda.id
+
+  ip_protocol = "tcp"
+  from_port   = 5432
+  to_port     = 5432
+}
+
+resource "aws_vpc_security_group_ingress_rule" "db_from_codebuild" {
+  security_group_id            = aws_security_group.db.id
+  referenced_security_group_id = aws_security_group.codebuild.id
 
   ip_protocol = "tcp"
   from_port   = 5432
@@ -122,6 +168,34 @@ resource "aws_vpc_security_group_egress_rule" "lambda_to_secretsmanager" {
   ip_protocol = "tcp"
   from_port   = 443
   to_port     = 443
+}
+
+resource "aws_vpc_security_group_egress_rule" "codebuild_to_db" {
+  security_group_id            = aws_security_group.codebuild.id
+  referenced_security_group_id = aws_security_group.db.id
+
+  ip_protocol = "tcp"
+
+  from_port = 5432
+  to_port   = 5432
+}
+
+resource "aws_route_table" "nat_public" {
+  vpc_id = aws_vpc.recordable.id
+
+  route {
+    cidr_block = "0.0.0.0/0"
+    gateway_id = aws_internet_gateway.internet_gateway.id
+  }
+}
+
+resource "aws_internet_gateway" "internet_gateway" {
+  vpc_id = aws_vpc.recordable.id
+}
+
+resource "aws_route_table_association" "nat_public" {
+  subnet_id      = aws_subnet.nat_public.id
+  route_table_id = aws_route_table.nat_public.id
 }
 
 resource "aws_vpc_endpoint" "secretmanager" {

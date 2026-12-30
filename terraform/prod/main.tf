@@ -47,6 +47,6 @@ module "codebuild" {
   source = "../modules/codebuild"
 
   vpc_id              = module.vpc.vpc_id
-  subnets_ids         = [module.vpc.subnet_compute_id]
-  security_groups_ids = [module.vpc.security_group_lambda_id]
+  subnets_ids         = [module.vpc.subnet_storage_nat_public]
+  security_groups_ids = [module.vpc.security_group_codebuild]
 }
