@@ -90,7 +90,8 @@ data "aws_iam_policy_document" "codebuild" {
       "ec2:DeleteNetworkInterface",
       "ec2:DescribeSubnets",
       "ec2:DescribeSecurityGroups",
-      "ec2:DescribeVpcs"
+      "ec2:DescribeVpcs",
+      "ec2:CreateNetworkInterfacePermission"
     ]
 
     resources = [
