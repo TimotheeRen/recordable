@@ -52,16 +52,31 @@ data "aws_iam_policy_document" "codebuild" {
     effect = "Allow"
 
     actions = [
-      "s3:*",
+      "s3:ListBucket",
     ]
 
     resources = [
       "arn:aws:s3:::recordable-terraform-state",
     ]
   }
+
+  statement {
+    effect = "Allow"
+
+    actions = [
+      "s3:*",
+    ]
+
+    resources = [
+      "arn:aws:s3:::recordable-terraform-state/atlas/terraform.tfstate",
+      "arn:aws:s3:::recordable-terraform-state/atlas/terraform.tfstate.tflock",
+    ]
+  }
+
 }
 
 resource "aws_iam_role_policy" "codebuild" {
+  name   = "codebuild"
   role   = aws_iam_role.codebuild.name
   policy = data.aws_iam_policy_document.codebuild.json
 }
