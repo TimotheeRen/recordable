@@ -8,4 +8,9 @@ phases:
       - sudo yum install terraform -y
   build:
     commands:
-      - terraform version # Check terraform's version
+      - cd terraform/atlas
+      - terraform fmt -check -recursive
+      - terraform init -input=false
+      - terraform validate -json
+      - terraform plan -out=tfplan -input=false -detailed-exitcode
+      - terraform apply -input=false tfplan
