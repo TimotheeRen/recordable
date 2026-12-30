@@ -8,6 +8,15 @@ phases:
       - sudo yum install terraform -y
   build:
     commands:
+      - echo "=== AWS IDENTITY ==="
+      - aws sts get-caller-identity
+
+      - echo "=== S3 LIST ==="
+      - aws s3api list-objects-v2 --bucket recordable-terraform-state --prefix atlas/
+
+      - echo "=== S3 HEAD OBJECT ==="
+      - aws s3api head-object --bucket recordable-terraform-state --key atlas/terraform.tfstate
+
       - cd terraform/atlas
       - terraform fmt -check -recursive
       - terraform init -input=false
