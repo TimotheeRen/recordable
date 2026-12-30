@@ -5,9 +5,9 @@ phases:
     commands:
       - sudo yum install -y yum-utils shadow-utils
       - sudo yum-config-manager --add-repo https://rpm.releases.hashicorp.com/AmazonLinux/hashicorp.repo
-      - sudo yum install terraform
+      - sudo yum install terraform -y
   build:
     commands:
       - ls
       - pwd # Check environment
-      - terraforn -v # Check terraform's version
+      - terraforn version # Check terraform's version
