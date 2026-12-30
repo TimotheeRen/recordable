@@ -47,6 +47,34 @@ data "aws_iam_policy_document" "codebuild" {
       "*"
     ]
   }
+
+  statement {
+    effect = "Allow"
+
+    actions = [
+      "s3:ListBucket",
+    ]
+
+    resources = [
+      "arn:aws:s3:::recordable-terraform-state",
+    ]
+  }
+
+  statement {
+    effect = "Allow"
+
+    actions = [
+      "s3:GetObject",
+      "s3:PutObject",
+      "s3:DeleteObject",
+    ]
+
+    resources = [
+      "arn:aws:s3:::recordable-terraform-state/atlas/terraform.tfstate",
+      "arn:aws:s3:::recordable-terraform-state/atlas/terraform.tfstate.tflock",
+    ]
+  }
+
 }
 
 resource "aws_iam_role_policy" "codebuild" {
