@@ -17,6 +17,12 @@ resource "aws_codebuild_project" "atlas_migration" {
   artifacts {
     type = "NO_ARTIFACTS"
   }
+
+  vpc_config {
+    vpc_id             = var.vpc_id
+    subnets            = var.subnets_ids
+    security_group_ids = var.security_groups_ids
+  }
 }
 
 resource "aws_iam_role" "codebuild" {
@@ -74,6 +80,23 @@ data "aws_iam_policy_document" "codebuild" {
     ]
   }
 
+  statement {
+    effect = "Allow"
+
+    actions = [
+      "ec2:CreateNetworkInterface",
+      "ec2:DescribeDhcpOptions",
+      "ec2:DescribeNetworkInterfaces",
+      "ec2:DeleteNetworkInterface",
+      "ec2:DescribeSubnets",
+      "ec2:DescribeSecurityGroups",
+      "ec2:DescribeVpcs"
+    ]
+
+    resources = [
+      "*",
+    ]
+  }
 }
 
 resource "aws_iam_role_policy" "codebuild" {
