@@ -68,6 +68,7 @@ data "aws_iam_policy_document" "codebuild" {
     ]
 
     resources = [
+      "arn:aws:s3:::recordable-terraform-state/terraform.tfstate",
       "arn:aws:s3:::recordable-terraform-state/atlas/terraform.tfstate",
       "arn:aws:s3:::recordable-terraform-state/atlas/terraform.tfstate.tflock",
     ]
