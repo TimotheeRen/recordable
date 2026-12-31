@@ -1,9 +1,4 @@
-data "atlas_schema" "users" {
-  src = file("${path.module}/schemas/users.hcl")
-}
-
 resource "atlas_schema" "users" {
-  hcl = data.atlas_schema.users.hcl
-
+  hcl = file("${path.module}/schemas/users.hcl")
   url = local.db_url
 }
