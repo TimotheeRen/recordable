@@ -125,6 +125,24 @@ resource "aws_network_acl" "cd" {
     from_port  = 5432
     to_port    = 5432
   }
+
+  ingress {
+    protocol   = "tcp"
+    rule_no    = 200
+    action     = "allow"
+    cidr_block = "0.0.0.0/0"
+    from_port  = 1024
+    to_port    = 65535
+  }
+
+  egress {
+    protocol   = "tcp"
+    rule_no    = 200
+    action     = "allow"
+    cidr_block = "0.0.0.0/0"
+    from_port  = 443
+    to_port    = 443
+  }
 }
 
 resource "aws_security_group" "lambda" {
@@ -213,4 +231,34 @@ resource "aws_vpc_endpoint" "secretmanager" {
   ]
 
   private_dns_enabled = true
+}
+
+data "aws_prefix_list" "s3" {
+  name = "com.amazonaws.eu-west-3.s3"
+}
+
+resource "aws_vpc_security_group_egress_rule" "codebuild_to_s3" {
+  security_group_id = aws_security_group.codebuild.id
+  prefix_list_id    = data.aws_prefix_list.s3.id
+
+  ip_protocol = "tcp"
+  from_port   = 443
+  to_port     = 443
+}
+
+resource "aws_vpc_endpoint" "s3" {
+  vpc_id            = aws_vpc.recordable.id
+  service_name      = "com.amazonaws.eu-west-3.s3"
+  vpc_endpoint_type = "Gateway"
+
+  route_table_ids = [aws_route_table.cd.id]
+}
+
+resource "aws_route_table" "cd" {
+  vpc_id = aws_vpc.recordable.id
+}
+
+resource "aws_route_table_association" "cd" {
+  subnet_id      = aws_subnet.cd.id
+  route_table_id = aws_route_table.cd.id
 }

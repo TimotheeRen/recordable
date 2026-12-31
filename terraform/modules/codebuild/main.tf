@@ -122,6 +122,19 @@ data "aws_iam_policy_document" "codebuild" {
 
     resources = ["*"]
   }
+
+  statement {
+    effect = "Allow"
+
+    actions = [
+      "s3:GetObject",
+      "s3:GetObjectVersion"
+    ]
+
+    resources = [
+      "arn:aws:s3:::recordable-terraform-state/sourcecode/atlas-source.zip"
+    ]
+  }
 }
 
 resource "aws_iam_role_policy" "codebuild" {
