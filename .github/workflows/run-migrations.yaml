@@ -35,3 +35,4 @@ jobs:
         uses: aws-actions/aws-codebuild-run-build@7e46c3fa1c1f217e26a73712796b1f78938b534b
         with:
           project-name: atlas_migration
+          disable-source-override: true
