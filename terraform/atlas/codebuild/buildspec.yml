@@ -5,7 +5,7 @@ phases:
     commands:
       - cd terraform/atlas
       - terraform fmt -check -recursive
-      - terraform init -input=false
+      - terraform init -reconfigure -input=false
       - terraform validate -json
       - terraform plan -out=tfplan -input=false -detailed-exitcode
       - terraform apply -input=false tfplan
