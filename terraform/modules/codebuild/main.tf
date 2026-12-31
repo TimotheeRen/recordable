@@ -4,7 +4,7 @@ resource "aws_codebuild_project" "atlas_migration" {
   service_role = aws_iam_role.codebuild.arn
   environment {
     compute_type                = "BUILD_GENERAL1_SMALL"
-    image                       = "${var.ecr_repository_url}:latest"
+    image                       = "${var.ecr_repository_url}:0.1"
     type                        = "LINUX_CONTAINER"
     image_pull_credentials_type = "SERVICE_ROLE"
   }
