@@ -22,7 +22,7 @@ resource "aws_subnet" "storage_B" {
   availability_zone = "eu-west-3b"
 }
 
-resource "aws_subnet" "nat_public" {
+resource "aws_subnet" "cd" {
   vpc_id            = aws_vpc.recordable.id
   cidr_block        = "10.0.4.0/24"
   availability_zone = "eu-west-3a"
@@ -80,20 +80,39 @@ resource "aws_network_acl" "db" {
     from_port  = 1024
     to_port    = 65535
   }
-}
-
-resource "aws_network_acl" "nat_public" {
-  vpc_id = aws_vpc.recordable.id
-
-  subnet_ids = [
-    aws_subnet.nat_public.id
-  ]
 
   ingress {
     protocol   = "tcp"
+    rule_no    = 110
+    action     = "allow"
+    cidr_block = aws_subnet.cd.cidr_block
+    from_port  = 5432
+    to_port    = 5432
+  }
+
+  egress {
+    protocol   = "tcp"
+    rule_no    = 110
+    action     = "allow"
+    cidr_block = aws_subnet.cd.cidr_block
+    from_port  = 1024
+    to_port    = 65535
+  }
+
+}
+
+resource "aws_network_acl" "cd" {
+  vpc_id = aws_vpc.recordable.id
+
+  subnet_ids = [
+    aws_subnet.cd.id
+  ]
+  ingress {
+
+    protocol   = "tcp"
     rule_no    = 100
     action     = "allow"
-    cidr_block = aws_subnet.nat_public.cidr_block
+    cidr_block = "10.0.2.0/23"
     from_port  = 1024
     to_port    = 65535
   }
@@ -102,7 +121,7 @@ resource "aws_network_acl" "nat_public" {
     protocol   = "tcp"
     rule_no    = 100
     action     = "allow"
-    cidr_block = aws_subnet.nat_public.cidr_block
+    cidr_block = "10.0.2.0/23"
     from_port  = 5432
     to_port    = 5432
   }
@@ -178,24 +197,6 @@ resource "aws_vpc_security_group_egress_rule" "codebuild_to_db" {
 
   from_port = 5432
   to_port   = 5432
-}
-
-resource "aws_route_table" "nat_public" {
-  vpc_id = aws_vpc.recordable.id
-
-  route {
-    cidr_block = "0.0.0.0/0"
-    gateway_id = aws_internet_gateway.internet_gateway.id
-  }
-}
-
-resource "aws_internet_gateway" "internet_gateway" {
-  vpc_id = aws_vpc.recordable.id
-}
-
-resource "aws_route_table_association" "nat_public" {
-  subnet_id      = aws_subnet.nat_public.id
-  route_table_id = aws_route_table.nat_public.id
 }
 
 resource "aws_vpc_endpoint" "secretmanager" {

@@ -3,14 +3,15 @@ resource "aws_codebuild_project" "atlas_migration" {
 
   service_role = aws_iam_role.codebuild.arn
   environment {
-    compute_type = "BUILD_GENERAL1_SMALL"
-    image        = "${var.ecr_repository_url}:1.0"
-    type         = "LINUX_CONTAINER"
+    compute_type                = "BUILD_GENERAL1_SMALL"
+    image                       = "${var.ecr_repository_url}:latest"
+    type                        = "LINUX_CONTAINER"
+    image_pull_credentials_type = "SERVICE_ROLE"
   }
 
   source {
-    type      = "GITHUB"
-    location  = "https://github.com/TimotheeRen/recordable.git"
+    type      = "S3"
+    location  = "recordable-terraform-state/sourcecode/atlas-source.zip"
     buildspec = "terraform/atlas/codebuild/buildspec.yml"
   }
 
@@ -110,6 +111,16 @@ data "aws_iam_policy_document" "codebuild" {
     resources = [
       var.ecr_repository_arn
     ]
+  }
+
+  statement {
+    effect = "Allow"
+
+    actions = [
+      "ecr:GetAuthorizationToken"
+    ]
+
+    resources = ["*"]
   }
 }
 

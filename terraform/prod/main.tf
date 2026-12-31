@@ -47,7 +47,7 @@ module "codebuild" {
   source = "../modules/codebuild"
 
   vpc_id              = module.vpc.vpc_id
-  subnets_ids         = [module.vpc.subnet_storage_nat_public]
+  subnets_ids         = [module.vpc.subnet_cd]
   security_groups_ids = [module.vpc.security_group_codebuild]
   ecr_repository_url  = module.ecr.repository_url
   ecr_repository_arn  = module.ecr.repository_arn

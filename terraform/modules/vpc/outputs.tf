@@ -23,8 +23,8 @@ output "subnet_storage_B_id" {
   type  = string
 }
 
-output "subnet_storage_nat_public" {
-  value = aws_subnet.nat_public.id
+output "subnet_cd" {
+  value = aws_subnet.cd.id
   type  = string
 }
 

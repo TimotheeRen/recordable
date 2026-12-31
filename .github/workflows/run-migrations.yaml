@@ -15,6 +15,19 @@ jobs:
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: eu-west-3
 
+      - name: Package source
+        run: |
+          git archive --format=zip \
+            --output="$RUNNER_TEMP/atlas-source.zip" \
+            "$GITHUB_SHA"
+
+      - name: Upload source to S3
+        run: |
+          aws s3 cp \
+            "$RUNNER_TEMP/atlas-source.zip" \
+            s3://recordable-terraform-state/sourcecode/atlas-source.zip \
+            --region eu-west-3
+
       - name: Run CodeBuild job
         uses: aws-actions/aws-codebuild-run-build@7e46c3fa1c1f217e26a73712796b1f78938b534b
         with:
