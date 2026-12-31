@@ -4,6 +4,9 @@ data "terraform_remote_state" "prod" {
     bucket = "recordable-terraform-state"
     key    = "terraform.tfstate"
     region = "eu-west-3"
+
+    skip_credentials_validation = true
+    skip_requesting_account_id   = true
   }
 }
 
