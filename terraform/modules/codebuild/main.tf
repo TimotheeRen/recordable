@@ -1,10 +1,10 @@
 resource "aws_codebuild_project" "atlas_migration" {
-  name         = "atlas_migration"
-  service_role = aws_iam_role.codebuild.arn
+  name = "atlas_migration"
 
+  service_role = aws_iam_role.codebuild.arn
   environment {
     compute_type = "BUILD_GENERAL1_SMALL"
-    image        = "aws/codebuild/amazonlinux-x86_64-standard:6.0"
+    image        = "${var.ecr_repository_url}:1.0"
     type         = "LINUX_CONTAINER"
   }
 
@@ -96,6 +96,19 @@ data "aws_iam_policy_document" "codebuild" {
 
     resources = [
       "*",
+    ]
+  }
+  statement {
+    effect = "Allow"
+
+    actions = [
+      "ecr:BatchCheckLayerAvailability",
+      "ecr:GetDownloadUrlForLayer",
+      "ecr:BatchGetImage"
+    ]
+
+    resources = [
+      var.ecr_repository_arn
     ]
   }
 }
