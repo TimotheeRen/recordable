@@ -6,7 +6,7 @@ data "terraform_remote_state" "prod" {
     region = "eu-west-3"
 
     skip_credentials_validation = true
-    skip_requesting_account_id   = true
+    skip_requesting_account_id  = true
   }
 }
 
