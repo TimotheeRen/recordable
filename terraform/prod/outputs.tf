@@ -36,3 +36,7 @@ output "database_url" {
   value     = module.aurora.database_url
   sensitive = true
 }
+
+output "database_secret_version_id" {
+  value = module.aurora.database_secret_version_id
+}

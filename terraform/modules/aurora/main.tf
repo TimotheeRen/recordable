@@ -31,7 +31,8 @@ resource "aws_db_subnet_group" "users" {
 }
 
 data "aws_secretsmanager_secret_version" "users" {
-  secret_id = aws_rds_cluster.users.master_user_secret[0].secret_arn
+  secret_id     = aws_rds_cluster.users.master_user_secret[0].secret_arn
+  version_stage = "AWSCURRENT"
 }
 
 locals {
