@@ -33,3 +33,12 @@ variable "secret_arn" {
 variable "secret_pool_arn" {
   type = string
 }
+
+variable "vpc_integration" {
+  type    = bool
+  default = false
+}
+
+variable "function_name" {
+  type = string
+}

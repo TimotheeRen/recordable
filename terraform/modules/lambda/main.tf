@@ -1,5 +1,5 @@
 resource "aws_lambda_function" "function" {
-  function_name     = "registerUser"
+  function_name     = var.function_name
   role              = aws_iam_role.execution_role.arn
   s3_bucket         = var.deployment_bucket
   s3_key            = var.register_users_key
@@ -11,10 +11,14 @@ resource "aws_lambda_function" "function" {
 
   depends_on = [var.deployment_bucket, aws_iam_role_policy_attachment.vpn_access, aws_iam_role_policy.secrets_manager_read]
 
-  vpc_config {
-    subnet_ids         = [var.subnet_compute_id]
-    security_group_ids = [var.security_group_lambda_id]
+  dynamic "vpc_config" {
+    for_each = var.vpc_integration ? [1] : []
+    content {
+      subnet_ids         = [var.subnet_compute_id]
+      security_group_ids = [var.security_group_lambda_id]
+    }
   }
+
   environment {
     variables = {
       DB_HOST       = var.database_endpoint
