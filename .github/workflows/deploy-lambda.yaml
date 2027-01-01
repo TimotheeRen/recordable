@@ -36,7 +36,7 @@ jobs:
       - name: Zip bootstrap
         run: |
           zip -j \
-            ${{ inputs.name }}/target/lambda/${{ inputs.name }}/${{ inputs.name }.zip \
+            ${{ inputs.name }}/target/lambda/${{ inputs.name }}/${{ inputs.name }}.zip \
             ${{ inputs.name }}/target/lambda/${{ inputs.name }}/bootstrap
 
       - name: Upload ZIP to s3
