@@ -1,6 +1,6 @@
-resource "aws_lambda_function" "register_user" {
+resource "aws_lambda_function" "function" {
   function_name     = "registerUser"
-  role              = aws_iam_role.registerUser.arn
+  role              = aws_iam_role.execution_role.arn
   s3_bucket         = var.deployment_bucket
   s3_key            = var.register_users_key
   s3_object_version = var.register_users_version_id
@@ -9,7 +9,7 @@ resource "aws_lambda_function" "register_user" {
   runtime = "provided.al2023"
   handler = "bootstrap"
 
-  depends_on = [var.deployment_bucket, aws_iam_role_policy_attachment.register_user_vpc, aws_iam_role_policy.register_users_secret_manager]
+  depends_on = [var.deployment_bucket, aws_iam_role_policy_attachment.vpn_access, aws_iam_role_policy.secrets_manager_read]
 
   vpc_config {
     subnet_ids         = [var.subnet_compute_id]
@@ -25,11 +25,11 @@ resource "aws_lambda_function" "register_user" {
   }
 }
 
-resource "aws_iam_role" "registerUser" {
-  assume_role_policy = data.aws_iam_policy_document.registerUser_assume_role.json
+resource "aws_iam_role" "execution_role" {
+  assume_role_policy = data.aws_iam_policy_document.assume_role.json
 }
 
-data "aws_iam_policy_document" "registerUser_assume_role" {
+data "aws_iam_policy_document" "assume_role" {
   statement {
     effect = "Allow"
     actions = [
@@ -42,24 +42,24 @@ data "aws_iam_policy_document" "registerUser_assume_role" {
   }
 }
 
-resource "aws_lambda_permission" "register_users" {
+resource "aws_lambda_permission" "cognito_invoke" {
   action        = "lambda:InvokeFunction"
-  function_name = aws_lambda_function.register_user.function_name
+  function_name = aws_lambda_function.function.function_name
   principal     = "cognito-idp.amazonaws.com"
   source_arn    = var.secret_pool_arn
 }
 
-resource "aws_iam_role_policy_attachment" "register_user_vpc" {
-  role       = aws_iam_role.registerUser.name
+resource "aws_iam_role_policy_attachment" "vpn_access" {
+  role       = aws_iam_role.execution_role.name
   policy_arn = "arn:aws:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole"
 }
 
-resource "aws_iam_role_policy" "register_users_secret_manager" {
-  policy = data.aws_iam_policy_document.register_users_secret_manager.json
-  role   = aws_iam_role.registerUser.name
+resource "aws_iam_role_policy" "secrets_manager_read" {
+  policy = data.aws_iam_policy_document.secret_manager_read.json
+  role   = aws_iam_role.execution_role.name
 }
 
-data "aws_iam_policy_document" "register_users_secret_manager" {
+data "aws_iam_policy_document" "secret_manager_read" {
   statement {
     effect = "Allow"
     actions = [
@@ -70,4 +70,3 @@ data "aws_iam_policy_document" "register_users_secret_manager" {
     ]
   }
 }
-

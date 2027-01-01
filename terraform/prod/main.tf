@@ -9,7 +9,7 @@ module "vpc" {
   source = "../modules/vpc"
 }
 
-module "lambda" {
+module "register_users" {
   source = "../modules/lambda"
 
   deployment_bucket         = module.s3.deployment_bucket
@@ -30,7 +30,7 @@ module "s3" {
 module "cognito" {
   source = "../modules/cognito"
 
-  lambda_function_arn = module.lambda.lambda_function_arn
+  lambda_function_arn = module.register_users.lambda_function_arn
 }
 
 module "transcribe" {
