@@ -29,8 +29,13 @@ jobs:
         with:
           version: '0.14.0'
 
-      - name: Build lambda package
-        working-directory: ./${{ inputs.name }}
+      # TODO: Only rebuild the target service, because it rebuilds all functions everytime
+      - name: Build register-users package
+        working-directory: ./register-users.yaml
+        run: cargo lambda build --target=x86_64-unknown-linux-musl
+
+      - name: Build delete-users package
+        working-directory: ./delete-users.yaml
         run: cargo lambda build --target=x86_64-unknown-linux-musl
 
       - name: Zip bootstrap
