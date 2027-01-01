@@ -31,11 +31,11 @@ jobs:
 
       # TODO: Only rebuild the target service, because it rebuilds all functions everytime
       - name: Build register-users package
-        working-directory: ./register-users.yaml
+        working-directory: ./register-users
         run: cargo lambda build --target=x86_64-unknown-linux-musl
 
       - name: Build delete-users package
-        working-directory: ./delete-users.yaml
+        working-directory: ./delete-users
         run: cargo lambda build --target=x86_64-unknown-linux-musl
 
       - name: Zip bootstrap
