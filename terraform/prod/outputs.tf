@@ -36,3 +36,7 @@ output "database_url" {
 output "database_secret_version_id" {
   value = module.aurora.database_secret_version_id
 }
+
+output "aws_apigateway_stage" {
+  value = module.api_gateway.aws_apigatewayv2_stage
+}

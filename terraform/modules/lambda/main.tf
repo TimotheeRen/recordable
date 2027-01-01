@@ -9,7 +9,7 @@ resource "aws_lambda_function" "function" {
   runtime = "provided.al2023"
   handler = "bootstrap"
 
-  depends_on = [var.deployment_bucket, aws_iam_role_policy_attachment.vpn_access, aws_iam_role_policy.secrets_manager_read]
+  depends_on = [var.deployment_bucket, aws_iam_role_policy.secrets_manager_read]
 
   dynamic "vpc_config" {
     for_each = var.vpc_integration ? [1] : []
@@ -53,14 +53,15 @@ resource "aws_lambda_permission" "cognito_invoke" {
   source_arn    = var.secret_pool_arn
 }
 
-resource "aws_iam_role_policy_attachment" "vpn_access" {
-  role       = aws_iam_role.execution_role.name
-  policy_arn = "arn:aws:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole"
-}
-
 resource "aws_iam_role_policy" "secrets_manager_read" {
   policy = data.aws_iam_policy_document.secret_manager_read.json
   role   = aws_iam_role.execution_role.name
+}
+
+resource "aws_iam_role_policy_attachment" "vpc_access" {
+  role = aws_iam_role.execution_role.name
+
+  policy_arn = "arn:aws:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole"
 }
 
 data "aws_iam_policy_document" "secret_manager_read" {
