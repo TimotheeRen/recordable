@@ -1,0 +1,7 @@
+variable "service_path" {
+  type = string
+}
+
+variable "bucket" {
+  type = string
+}

@@ -12,10 +12,10 @@ module "vpc" {
 module "register_users" {
   source = "../modules/lambda"
 
-  deployment_bucket         = module.s3.deployment_bucket
+  deployment_bucket         = module.s3_bucket.deployment_bucket
   secret_pool_arn           = module.cognito.user_pool_arn
-  register_users_version_id = module.s3.register_users_version_id
-  register_users_key        = module.s3.register_users_key
+  register_users_version_id = module.register_users_archive.version_id
+  register_users_key        = module.register_users_archive.archive_key
   subnet_compute_id         = module.vpc.subnet_compute_id
   secret_arn                = module.aurora.secret_arn
   security_group_lambda_id  = module.vpc.security_group_lambda_id
@@ -25,7 +25,7 @@ module "register_users" {
   function_name             = "registerUsers"
 }
 
-module "delete_users" {
+/*module "delete_users" {
   source = "../modules/lambda"
 
   deployment_bucket         = module.s3.deployment_bucket
@@ -39,10 +39,24 @@ module "delete_users" {
   database_name             = module.aurora.database_name
   vpc_integration           = true
   function_name             = "deleteUsers"
+}*/
+
+module "s3_bucket" {
+  source = "../modules/s3_bucket"
 }
 
-module "s3" {
-  source = "../modules/s3"
+module "register_users_archive" {
+  source = "../modules/s3_archive"
+
+  service_path = "register-users"
+  bucket       = module.s3_bucket.deployment_bucket
+}
+
+module "delete_users_archive" {
+  source = "../modules/s3_archive"
+
+  service_path = "delete-users"
+  bucket       = module.s3_bucket.deployment_bucket
 }
 
 module "cognito" {
