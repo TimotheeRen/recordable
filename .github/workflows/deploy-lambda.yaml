@@ -53,6 +53,9 @@ jobs:
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v4
 
+      - name: Diagnose missing build file
+        run: find delete-users/target/lambda
+
       - name: Apply Terraform
         working-directory: ./terraform/prod
         env:
