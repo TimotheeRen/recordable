@@ -4,3 +4,11 @@ variable "delete_users" {
     lambda_function_name       = string
   })
 }
+
+variable "cognito_client_id" {
+  type = string
+}
+
+variable "cognito_issuer" {
+  type = string
+}

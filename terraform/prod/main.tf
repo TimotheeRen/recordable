@@ -96,4 +96,7 @@ module "api_gateway" {
     lambda_function_invoke_arn = module.delete_users.lambda_function_invoke_arn
     lambda_function_name       = module.delete_users.lambda_function_name
   }
+
+  cognito_client_id = module.cognito.user_pool_client_id
+  cognito_issuer    = module.cognito.user_pool_endpoint
 }
