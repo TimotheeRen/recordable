@@ -92,16 +92,17 @@ pub(crate) async fn function_handler(event: LambdaEvent<Event>) -> Result<Event,
             std::io::Error::new(std::io::ErrorKind::InvalidData, "Missing email attribute")
         })?;
 
-    info!("Attempting to connect to the DB...");
+    let username = &event.payload.user_name;
 
-    info!("[PURELY EXPERIMENTAL] DB URL: {}", db_url);
+    info!("Attempting to connect to the DB...");
 
     let pool: Pool<Postgres> = Pool::connect(&db_url).await.map_err(|e| {
         eprintln!("Error while connecting to the DB: {e}");
         e
     })?;
 
-    query("INSERT INTO users VALUES ('username', 'visitor', 5)")
+    query("INSERT INTO users VALUES ($1, 'visitor', 0)")
+        .bind(&username)
         .execute(&pool)
         .await;
 
