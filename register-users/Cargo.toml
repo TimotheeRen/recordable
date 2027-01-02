@@ -13,3 +13,11 @@ sqlx = { version = "0.9.1", features = ["postgres", "runtime-tokio", "tls-rustls
 aws-sdk-secretsmanager = "1.133.0"
 aws-config = "1.15.0"
 percent-encoding = "2.3.2"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = "symbols"
+debug = 0
+panic = "abort"

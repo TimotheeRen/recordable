@@ -1,5 +1,5 @@
 
-{ pkgs, ... }:
+{ pkgs, lib, ... }:
 
 {
   packages = with pkgs; [
@@ -18,8 +18,6 @@
     cargo-lambda
     postgresql
     terraform
-    easyrsa
-    openvpn
   ];
 
   android = {
@@ -54,4 +52,6 @@
 
     export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$NDK_BIN/aarch64-linux-android26-clang"
   '';
+
+  env.NIX_LD_USE_RESPONSE_FILE = lib.mkForce "0";
 }
