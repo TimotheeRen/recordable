@@ -4,7 +4,7 @@ resource "aws_lambda_function" "function" {
   s3_bucket         = var.deployment_bucket
   s3_key            = var.register_users_key
   s3_object_version = var.register_users_version_id
-  timeout           = 5
+  timeout           = 15
 
   runtime = "provided.al2023"
   handler = "bootstrap"

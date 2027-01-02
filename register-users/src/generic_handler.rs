@@ -101,8 +101,6 @@ pub(crate) async fn function_handler(event: LambdaEvent<Event>) -> Result<Event,
         e
     })?;
 
-    info!("DB pool successfully created.");
-
     query("INSERT INTO users VALUES ('username', 'visitor', 5)")
         .execute(&pool)
         .await;

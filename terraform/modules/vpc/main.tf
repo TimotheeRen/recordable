@@ -246,22 +246,6 @@ resource "aws_egress_only_internet_gateway" "internet_gateway" {
   vpc_id = aws_vpc.recordable.id
 }
 
-resource "aws_vpc_endpoint" "secretmanager" {
-  vpc_id            = aws_vpc.recordable.id
-  service_name      = "com.amazonaws.eu-west-3.secretsmanager"
-  vpc_endpoint_type = "Interface"
-
-  subnet_ids = [
-    aws_subnet.compute.id
-  ]
-
-  security_group_ids = [
-    aws_security_group.secretsmanager.id
-  ]
-
-  private_dns_enabled = true
-}
-
 data "aws_prefix_list" "s3" {
   name = "com.amazonaws.eu-west-3.s3"
 }
