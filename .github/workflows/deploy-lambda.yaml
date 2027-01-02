@@ -24,6 +24,11 @@ jobs:
           bins: cargo-lambda
           targets: 'x86_64-unknown-linux-musl'
 
+      - name: Setup Zig
+        uses: mlugg/setup-zig@v1
+        with:
+          version: '0.14.0'
+
       # TODO: Only rebuild the target service, because it rebuilds all functions everytime
       - name: Build register-users package
         working-directory: ./register-users
