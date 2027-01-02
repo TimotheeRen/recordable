@@ -4,6 +4,7 @@ use aws_config::BehaviorVersion;
 use lambda_http::{tracing::info, Body, Error, Request, RequestExt, Response};
 use serde::Deserialize;
 use serde_json::from_str;
+use sqlx::{query, Pool, Postgres};
 
 #[derive(Deserialize)]
 struct DbCredentials {
@@ -12,14 +13,14 @@ struct DbCredentials {
 }
 
 pub(crate) async fn function_handler(event: Request) -> Result<Response<Body>, Error> {
-    let who = event
+    let username = event
         .query_string_parameters_ref()
-        .and_then(|params| params.first("name"))
-        .unwrap_or("world");
+        .and_then(|params| params.first("username"))
+        .unwrap();
 
-    /*let db_host: &String = &env::var("DB_HOST").unwrap();
+    let db_host: &String = &env::var("DB_HOST").unwrap();
     let db_port: &String = &env::var("DB_PORT").unwrap();
-    let db_name: &String = &env::var("DB_NAME").unwrap();*/
+    let db_name: &String = &env::var("DB_NAME").unwrap();
     let db_secret_arn: &String = &env::var("DB_SECRET_ARN").unwrap();
 
     let config = aws_config::defaults(BehaviorVersion::latest()).load().await;
@@ -41,12 +42,35 @@ pub(crate) async fn function_handler(event: Request) -> Result<Response<Body>, E
 
     let db_password_raw: DbCredentials = from_str(&db_credentials)?;
 
-    let message = format!("Hello {who}");
+    let db_password = percent_encoding::utf8_percent_encode(
+        &db_password_raw.password,
+        percent_encoding::NON_ALPHANUMERIC,
+    );
+
+    let db_url = format!(
+        "postgres://postgres:{}@{}:{}/{}?sslmode=require",
+        db_password, db_host, db_port, db_name
+    );
+
+    let pool: Pool<Postgres> = Pool::connect(&db_url).await.map_err(|e| {
+        eprintln!("Error while connecting to the DB: {e}");
+        e
+    })?;
+
+    info!("DB pool successfully created.");
+
+    query("DELETE FROM users where username = $1")
+        .bind(&username)
+        .execute(&pool)
+        .await
+        .unwrap();
+
+    info!("User deleted.");
 
     let resp = Response::builder()
         .status(200)
         .header("content-type", "text/html")
-        .body(message.into())
+        .body(Body::Empty)
         .map_err(Box::new)?;
     Ok(resp)
 }
