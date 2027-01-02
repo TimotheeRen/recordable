@@ -1,7 +1,7 @@
 use std::env;
 
 use aws_config::BehaviorVersion;
-use lambda_http::{tracing::info, Body, Error, Request, RequestExt, Response};
+use lambda_http::{tracing::info, Body, Error, Request, Response};
 use serde::Deserialize;
 use serde_json::from_str;
 use sqlx::{query, Pool, Postgres};
@@ -13,17 +13,42 @@ struct DbCredentials {
 }
 
 pub(crate) async fn function_handler(event: Request) -> Result<Response<Body>, Error> {
-    let username = event
-        .query_string_parameters_ref()
-        .and_then(|params| params.first("username"))
+    let access_token = match event
+        .headers()
+        .get("authorization")
+        .and_then(|h| h.to_str().ok())
+        .and_then(|h| h.strip_prefix("Bearer "))
+    {
+        Some(token) => token,
+        _ => {
+            return Ok(Response::builder()
+                .status(401)
+                .body(Body::Empty)
+                .map_err(Box::new)?);
+        }
+    };
+
+    let config = aws_config::defaults(BehaviorVersion::latest()).load().await;
+
+    // TODO: Move the pool creation line here
+
+    let client = aws_sdk_cognitoidentityprovider::Client::new(&config);
+
+    let user = client.get_user().access_token(access_token).send().await?;
+
+    let username = user.username();
+
+    client
+        .delete_user()
+        .access_token(access_token)
+        .send()
+        .await
         .unwrap();
 
     let db_host: &String = &env::var("DB_HOST").unwrap();
     let db_port: &String = &env::var("DB_PORT").unwrap();
     let db_name: &String = &env::var("DB_NAME").unwrap();
     let db_secret_arn: &String = &env::var("DB_SECRET_ARN").unwrap();
-
-    let config = aws_config::defaults(BehaviorVersion::latest()).load().await;
 
     let secret_manager = aws_sdk_secretsmanager::Client::new(&config);
 
