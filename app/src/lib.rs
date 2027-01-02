@@ -40,6 +40,7 @@ pub fn App() -> impl IntoElement {
 }
 
 const APP_CLIENT_ID: &str = "2a9dsuotmr59ilc1rf8trr8401";
+const API_URL: &str = "https://yeawuyq5n8.execute-api.eu-west-3.amazonaws.com";
 
 pub(crate) fn aws_http_client() -> SharedHttpClient {
     let trust_store = {

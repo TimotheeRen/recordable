@@ -148,7 +148,6 @@ pub fn app_bar(routes: Signal<Vec<Route>>, selected_tab: Signal<u32>) -> impl In
                 _ => Route::Dashboard,
             };
 
-            // On change la page racine au lieu de push une nouvelle page.
             routes.set(vec![route]);
         })
         .absolute()
