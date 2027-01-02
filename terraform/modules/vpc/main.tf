@@ -1,13 +1,20 @@
 resource "aws_vpc" "recordable" {
-  cidr_block           = "10.0.0.0/16"
-  enable_dns_support   = true
-  enable_dns_hostnames = true
+  cidr_block                       = "10.0.0.0/16"
+  enable_dns_support               = true
+  enable_dns_hostnames             = true
+  assign_generated_ipv6_cidr_block = true
 }
 
 resource "aws_subnet" "compute" {
   vpc_id            = aws_vpc.recordable.id
   cidr_block        = "10.0.1.0/24"
   availability_zone = "eu-west-3a"
+  ipv6_cidr_block = cidrsubnet(
+    aws_vpc.recordable.ipv6_cidr_block,
+    8,
+    0
+  )
+  assign_ipv6_address_on_creation = true
 }
 
 resource "aws_subnet" "storage_A" {
@@ -52,6 +59,24 @@ resource "aws_network_acl" "compute" {
     cidr_block = "10.0.2.0/23"
     from_port  = 5432
     to_port    = 5432
+  }
+
+  ingress {
+    protocol        = "tcp"
+    rule_no         = 120
+    action          = "allow"
+    ipv6_cidr_block = "::/0"
+    from_port       = 1024
+    to_port         = 65535
+  }
+
+  egress {
+    protocol        = "tcp"
+    rule_no         = 120
+    action          = "allow"
+    ipv6_cidr_block = "::/0"
+    from_port       = 443
+    to_port         = 443
   }
 }
 
@@ -217,6 +242,10 @@ resource "aws_vpc_security_group_egress_rule" "codebuild_to_db" {
   to_port   = 5432
 }
 
+resource "aws_egress_only_internet_gateway" "internet_gateway" {
+  vpc_id = aws_vpc.recordable.id
+}
+
 resource "aws_vpc_endpoint" "secretmanager" {
   vpc_id            = aws_vpc.recordable.id
   service_name      = "com.amazonaws.eu-west-3.secretsmanager"
@@ -261,4 +290,29 @@ resource "aws_route_table" "cd" {
 resource "aws_route_table_association" "cd" {
   subnet_id      = aws_subnet.cd.id
   route_table_id = aws_route_table.cd.id
+}
+
+resource "aws_route_table" "compute" {
+  vpc_id = aws_vpc.recordable.id
+}
+
+resource "aws_route_table_association" "compute" {
+  route_table_id = aws_route_table.compute.id
+  subnet_id      = aws_subnet.compute.id
+}
+
+resource "aws_route" "compute_egress_gateway" {
+  route_table_id              = aws_route_table.compute.id
+  destination_ipv6_cidr_block = "::/0"
+  egress_only_gateway_id      = aws_egress_only_internet_gateway.internet_gateway.id
+}
+
+resource "aws_vpc_security_group_egress_rule" "lambda_https_ipv6" {
+  security_group_id = aws_security_group.lambda.id
+
+  cidr_ipv6   = "::/0"
+  ip_protocol = "tcp"
+
+  from_port = 443
+  to_port   = 443
 }

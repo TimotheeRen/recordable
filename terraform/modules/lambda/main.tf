@@ -9,13 +9,15 @@ resource "aws_lambda_function" "function" {
   runtime = "provided.al2023"
   handler = "bootstrap"
 
-  depends_on = [var.deployment_bucket, aws_iam_role_policy.secrets_manager_read]
+  depends_on = [aws_iam_role_policy.secrets_manager_read]
 
   dynamic "vpc_config" {
     for_each = var.vpc_integration ? [1] : []
     content {
       subnet_ids         = [var.subnet_compute_id]
       security_group_ids = [var.security_group_lambda_id]
+
+      ipv6_allowed_for_dual_stack = true
     }
   }
 
