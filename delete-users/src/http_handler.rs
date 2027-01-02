@@ -52,6 +52,8 @@ pub(crate) async fn function_handler(event: Request) -> Result<Response<Body>, E
         db_password, db_host, db_port, db_name
     );
 
+    info!("[PURELY EXPERIMENTAL] DB URL: {}", db_url);
+
     let pool: Pool<Postgres> = Pool::connect(&db_url).await.map_err(|e| {
         eprintln!("Error while connecting to the DB: {e}");
         e
